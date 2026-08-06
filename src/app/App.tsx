@@ -3050,7 +3050,7 @@ function MockQRCode({
 }
 
 // ─── AI Menu Builder ───────────────────────────────────────────────────────────
-function AIMenuBuilder({ notify }: { notify: (msg: string) => void }) {
+function AIMenuBuilder({ notify, onLaunchAR }: { notify: (msg: string) => void; onLaunchAR?: (item: AIBuilderItem) => void }) {
   const [view, setView] = useState<"library" | "create" | "analytics">(
     "library",
   );
@@ -4598,8 +4598,14 @@ function AIMenuBuilder({ notify }: { notify: (msg: string) => void }) {
               </div>
 
               <div className="flex justify-center mb-4">
-                <div className="p-4 bg-white rounded-2xl shadow-inner border border-border">
+                <div className="p-4 bg-white rounded-2xl shadow-inner border border-border cursor-pointer hover:shadow-md transition-shadow"
+                  onClick={() => {
+                    if (onLaunchAR) onLaunchAR(qrItem);
+                    setQrItem(null);
+                  }}
+                  title="Click to view AR preview">
                   <MockQRCode text={qrItem.publicUrl} size={160} />
+                  <div className="text-center mt-2 text-xs text-amber-600 font-semibold">Click to scan & open AR</div>
                 </div>
               </div>
 
@@ -4693,9 +4699,11 @@ function AIMenuBuilder({ notify }: { notify: (msg: string) => void }) {
 function RestaurantDashboard({
   restaurant,
   onBack,
+  onLaunchAR,
 }: {
   restaurant: Restaurant | null;
   onBack: () => void;
+  onLaunchAR?: (item: AIBuilderItem) => void;
 }) {
   const [tab, setTab] = useState<"reception" | "menu" | "manager" | "kitchen">(
     "reception",
@@ -5735,11 +5743,13 @@ function OwnerPortal({
   onLaunchRestaurant,
   onLaunchCustomer,
   product,
+  onLaunchAR,
 }: {
   onBack: () => void;
   onLaunchRestaurant: (r: Restaurant) => void;
   onLaunchCustomer: () => void;
   product?: ProductType;
+  onLaunchAR?: (item: AIBuilderItem) => void;
 }) {
   const [tab, setTab] = useState<
     | "overview"
@@ -6279,7 +6289,7 @@ function OwnerPortal({
           )}
 
           {/* AI BUILDER TAB */}
-          {tab === "aibuilder" && <AIMenuBuilder notify={notify} />}
+          {tab === "aibuilder" && <AIMenuBuilder notify={notify} onLaunchAR={onLaunchAR} />}
 
           {/* QR MANAGER TAB */}
           {tab === "qr" && (
@@ -7531,7 +7541,7 @@ function ARDemoModal({
                 className="text-white font-bold text-lg mb-1"
                 style={{ fontFamily: "Outfit,sans-serif" }}
               >
-                Rice & Curry Plate
+                "Rice & Curry Plate"
               </div>
               <div className="text-amber-400 font-bold mb-2">$18</div>
               <div className="text-white/40 text-xs leading-relaxed">
@@ -7605,9 +7615,11 @@ function ARDemoModal({
 function ARPage({
   onBack,
   onSignUp,
+  item,
 }: {
   onBack: () => void;
   onSignUp: () => void;
+  item?: AIBuilderItem | null;
 }) {
   const [cameraReady, setCameraReady] = useState<
     "loading" | "active" | "denied"
@@ -7757,7 +7769,7 @@ function ARPage({
     },
   ];
 
-  const glbSrc = "/sample.glb";
+  const glbSrc = item ? (item.name === "Valrhona Lava Cake" ? "/lava cake.glb" : `/${item.name}.glb`) : "/sample.glb";
 
   return (
     <div
@@ -7915,14 +7927,14 @@ function ARPage({
           >
             <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg">
               <img
-                src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=120&h=120&fit=crop"
+                src={item?.image || "https://images.unsplash.com/photo-1596797038530-2c107229654b?w=120&h=120&fit=crop"}
                 alt="Rice and Curry"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="flex-1">
               <div className="text-white font-bold text-sm leading-tight">
-                Rice & Curry Plate
+                {item?.name || "Rice & Curry Plate"}
               </div>
               <div className="flex items-center gap-2 mt-0.5">
                 <span
@@ -7931,7 +7943,7 @@ function ARPage({
                 >
                   GLB Model
                 </span>
-                <span className="text-amber-400 font-bold text-sm">$18.00</span>
+                <span className="text-amber-400 font-bold text-sm">${item?.price ? item.price.toFixed(2) : "18.00"}</span>
               </div>
             </div>
           </div>
@@ -8183,16 +8195,16 @@ function ARPage({
           >
             <div className="w-9 h-9 rounded-xl overflow-hidden flex-shrink-0 shadow-md">
               <img
-                src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=80&h=80&fit=crop"
+                src={item?.image || "https://images.unsplash.com/photo-1596797038530-2c107229654b?w=80&h=80&fit=crop"}
                 alt="Rice and Curry"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-white font-bold text-xs truncate">
-                Rice & Curry Plate · GLB Model
+                {item?.name || "Rice & Curry Plate"} · GLB Model
               </div>
-              <div className="text-amber-400 text-xs font-semibold">$18.00</div>
+              <div className="text-amber-400 text-xs font-semibold">${item?.price ? item.price.toFixed(2) : "18.00"}</div>
             </div>
             <ChevronRight
               size={14}
@@ -8351,7 +8363,7 @@ function ARPage({
                     background: "linear-gradient(135deg, #D97706, #B45309)",
                   }}
                 >
-                  Add to Cart — $18.00
+                  Add to Cart — ${item?.price ? item.price.toFixed(2) : "18.00"}
                 </button>
                 <button
                   onClick={onSignUp}
@@ -10985,7 +10997,7 @@ function LandingPage({ onPortal }: { onPortal: (p: Portal) => void }) {
                   {/* Dish info bar */}
                   <div className="absolute bottom-6 left-3 right-3 bg-black/70 backdrop-blur-sm rounded-xl px-3 py-2 border border-white/10 pointer-events-none">
                     <div className="text-white text-xs font-bold">
-                      Rice & Curry Plate
+                      "Rice & Curry Plate"
                     </div>
                     <div className="text-amber-400 text-xs font-semibold">
                       $18.00 · Tap to try AR
@@ -11649,9 +11661,11 @@ export default function App() {
   );
   const [product, setProduct] = useState<ProductType>(null);
   const [arReturnPortal, setArReturnPortal] = useState<Portal>("landing");
+  const [arItem, setArItem] = useState<AIBuilderItem | null>(null);
 
   const goPortal = (p: Portal) => setPortal(p);
-  const launchAR = (returnTo: Portal) => {
+  const launchAR = (returnTo: Portal, item?: AIBuilderItem) => {
+    if (item) setArItem(item);
     setArReturnPortal(returnTo);
     setPortal("ar");
   };
@@ -11702,6 +11716,7 @@ export default function App() {
               }}
               onLaunchCustomer={() => setPortal("customer")}
               product={product}
+              onLaunchAR={(item) => launchAR("owner", item)}
             />
           </motion.div>
         )}
@@ -11716,6 +11731,7 @@ export default function App() {
             <RestaurantDashboard
               restaurant={activeRestaurant}
               onBack={() => setPortal("owner")}
+              onLaunchAR={(item) => launchAR("restaurant", item)}
             />
           </motion.div>
         )}
@@ -11755,6 +11771,7 @@ export default function App() {
             <ARPage
               onBack={() => setPortal(arReturnPortal)}
               onSignUp={() => setPortal("auth")}
+              item={arItem}
             />
           </motion.div>
         )}
