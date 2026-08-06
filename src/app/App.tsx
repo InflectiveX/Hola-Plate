@@ -3262,7 +3262,7 @@ function ARDemoModal({ onClose, onSignUp }: { onClose: () => void; onSignUp: () 
                     ))}
                     <div className="absolute bottom-4 w-36 h-36 rounded-full" style={{ background: "radial-gradient(circle, #2A2318 60%, #1A1510)", boxShadow: "0 10px 40px rgba(0,0,0,0.6)" }} />
                     <div className="relative z-10 w-28 h-28 rounded-full overflow-hidden" style={{ marginBottom: 10, boxShadow: "0 14px 40px rgba(0,0,0,0.8), 0 0 24px rgba(217,119,6,0.3)" }}>
-                      <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=400&fit=crop" alt="Dish" className="w-full h-full object-cover" />
+                      <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=400&h=400&fit=crop" alt="Rice and Curry Plate" className="w-full h-full object-cover" />
                       <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.35))" }} />
                     </div>
                   </div>
@@ -3299,9 +3299,9 @@ function ARDemoModal({ onClose, onSignUp }: { onClose: () => void; onSignUp: () 
           {/* Info panel */}
           <div className="w-full md:w-72 flex flex-col p-6 border-t md:border-t-0 md:border-l border-white/8">
             <div className="mb-5">
-              <div className="text-white font-bold text-lg mb-1" style={{ fontFamily: "Outfit,sans-serif" }}>Wagyu Beef Burger</div>
-              <div className="text-amber-400 font-bold mb-2">$42</div>
-              <div className="text-white/40 text-xs leading-relaxed">A5 wagyu patty on brioche with aged cheddar, caramelised onions and truffle mayo.</div>
+              <div className="text-white font-bold text-lg mb-1" style={{ fontFamily: "Outfit,sans-serif" }}>Rice & Curry Plate</div>
+              <div className="text-amber-400 font-bold mb-2">$18</div>
+              <div className="text-white/40 text-xs leading-relaxed">Fragrant basmati rice with slow-cooked chicken curry, dal, papadum and house-made mango chutney.</div>
             </div>
             <div className="space-y-3 flex-1">
               {[
@@ -3402,11 +3402,44 @@ function ARPage({ onBack, onSignUp }: { onBack: () => void; onSignUp: () => void
     }, 50);
   };
 
+  const modelViewerRef = useRef<any>(null);
+  const orbitYRef = useRef(0);
+  const scaleFactorRef = useRef(1);
+
   const toolbarItems = [
-    { id: "move" as const, label: "Move", icon: Move, action: () => pulse("move") },
-    { id: "rotate" as const, label: "Rotate", icon: RotateCcw, action: () => { pulse("rotate"); } },
-    { id: "scale" as const, label: "Scale", icon: Maximize2, action: () => { pulse("scale"); } },
-    { id: "reset" as const, label: "Reset", icon: RefreshCw, action: handleReset },
+    {
+      id: "move" as const, label: "Move", icon: Move,
+      action: () => {
+        pulse("move");
+        // nudge camera orbit horizontally to simulate "move"
+        if (modelViewerRef.current) {
+          orbitYRef.current += 20;
+          modelViewerRef.current.cameraOrbit = `${orbitYRef.current}deg 75deg 105%`;
+        }
+      }
+    },
+    {
+      id: "rotate" as const, label: "Rotate", icon: RotateCcw,
+      action: () => {
+        pulse("rotate");
+        if (modelViewerRef.current) {
+          orbitYRef.current -= 35;
+          modelViewerRef.current.cameraOrbit = `${orbitYRef.current}deg 75deg 105%`;
+        }
+      }
+    },
+    {
+      id: "scale" as const, label: "Scale", icon: Maximize2,
+      action: () => {
+        pulse("scale");
+        if (modelViewerRef.current) {
+          scaleFactorRef.current = scaleFactorRef.current < 1.5 ? scaleFactorRef.current + 0.2 : 0.7;
+          const pct = Math.round(scaleFactorRef.current * 100);
+          modelViewerRef.current.cameraOrbit = `${orbitYRef.current}deg 75deg ${Math.round(105 / scaleFactorRef.current)}%`;
+        }
+      }
+    },
+    { id: "reset" as const, label: "Reset", icon: RefreshCw, action: () => { handleReset(); orbitYRef.current = 0; scaleFactorRef.current = 1; if (modelViewerRef.current) { modelViewerRef.current.cameraOrbit = "0deg 75deg 105%"; } } },
   ];
 
   const glbSrc = "/sample.glb";
@@ -3429,15 +3462,15 @@ function ARPage({ onBack, onSignUp }: { onBack: () => void; onSignUp: () => void
             filter: "brightness(0.85) saturate(0.9)",
           }}
         />
-        {/* Fallback image when camera denied/loading */}
+        {/* Fallback image when camera denied/loading — local table background */}
         <img
-          src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&h=900&fit=crop&auto=format"
-          alt="Restaurant environment"
+          src="/table.jpg"
+          alt="Restaurant table"
           className="absolute inset-0 w-full h-full object-cover"
           style={{
             opacity: cameraReady === "active" ? 0 : 1,
             transition: "opacity 0.6s ease",
-            filter: "brightness(0.7) saturate(0.9)",
+            filter: "brightness(0.65) saturate(0.85)",
           }}
         />
         <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 40%, transparent 35%, rgba(0,0,0,0.45) 100%)" }} />
@@ -3503,13 +3536,13 @@ function ARPage({ onBack, onSignUp }: { onBack: () => void; onSignUp: () => void
           <div className="inline-flex items-center gap-3 px-3 py-2.5 rounded-2xl flex-1"
             style={{ background: "rgba(0,0,0,0.62)", backdropFilter: "blur(16px)", border: "1px solid rgba(255,255,255,0.1)" }}>
             <div className="w-10 h-10 rounded-xl overflow-hidden flex-shrink-0 shadow-lg">
-              <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=120&h=120&fit=crop" alt="Dish" className="w-full h-full object-cover" />
+              <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=120&h=120&fit=crop" alt="Rice and Curry" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1">
-              <div className="text-white font-bold text-sm leading-tight">Wagyu Beef Burger</div>
+              <div className="text-white font-bold text-sm leading-tight">Rice & Curry Plate</div>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-[10px] font-medium text-white/45 px-1.5 py-0.5 rounded-full" style={{ background: "rgba(255,255,255,0.1)" }}>GLB Model</span>
-                <span className="text-amber-400 font-bold text-sm">$42.00</span>
+                <span className="text-amber-400 font-bold text-sm">$18.00</span>
               </div>
             </div>
           </div>
@@ -3584,8 +3617,9 @@ function ARPage({ onBack, onSignUp }: { onBack: () => void; onSignUp: () => void
 
               {/* The actual 3D GLB viewer */}
               <model-viewer
+                ref={modelViewerRef}
                 src={glbSrc}
-                alt="Restaurant food dish 3D model"
+                alt="Rice and Curry Plate 3D model"
                 ar={view === "ar" ? true : undefined}
                 ar-modes="webxr scene-viewer quick-look"
                 ar-placement="floor"
@@ -3597,6 +3631,7 @@ function ARPage({ onBack, onSignUp }: { onBack: () => void; onSignUp: () => void
                 shadow-softness="0.8"
                 exposure="1.1"
                 interaction-prompt="auto"
+                camera-orbit="0deg 75deg 105%"
                 style={{
                   width: "100%",
                   height: "100%",
@@ -3655,11 +3690,11 @@ function ARPage({ onBack, onSignUp }: { onBack: () => void; onSignUp: () => void
           {/* Dish info */}
           <button onClick={() => setSheetOpen(s => !s)} className="flex items-center gap-2.5 flex-1 min-w-0">
             <div className="w-9 h-9 rounded-xl overflow-hidden flex-shrink-0 shadow-md">
-              <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=80&h=80&fit=crop" alt="Dish" className="w-full h-full object-cover" />
+              <img src="https://images.unsplash.com/photo-1596797038530-2c107229654b?w=80&h=80&fit=crop" alt="Rice and Curry" className="w-full h-full object-cover" />
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-white font-bold text-xs truncate">Wagyu Beef Burger · GLB Model</div>
-              <div className="text-amber-400 text-xs font-semibold">$42.00</div>
+              <div className="text-white font-bold text-xs truncate">Rice & Curry Plate · GLB Model</div>
+              <div className="text-amber-400 text-xs font-semibold">$18.00</div>
             </div>
             <ChevronRight size={14} className={`text-white/35 flex-shrink-0 transition-transform ${sheetOpen ? "-rotate-90" : ""}`} />
           </button>
@@ -3704,12 +3739,12 @@ function ARPage({ onBack, onSignUp }: { onBack: () => void; onSignUp: () => void
             </div>
             <div className="px-5 pt-2 pb-8">
               <h3 className="text-white font-bold text-base mb-1.5">About this dish</h3>
-              <p className="text-white/50 text-sm leading-relaxed mb-5">A Japanese-style premium wagyu beef burger with truffle mayo, caramelized onions, and fresh veggies. Served with hand-cut truffle fries. The GLB model shows the actual dish presentation.</p>
+              <p className="text-white/50 text-sm leading-relaxed mb-5">Fragrant basmati rice paired with slow-cooked chicken curry, creamy dal, crispy papadum and house-made mango chutney. A classic South Asian favourite — comfort food at its finest.</p>
               <div className="grid grid-cols-3 gap-2.5 mb-5">
                 {[
-                  { icon: Clock, label: "Preparation Time", value: "25–30 min" },
-                  { icon: Flame, label: "Calories", value: "850 kcal" },
-                  { icon: Package, label: "Ingredients", value: "8 Items", link: "View Ingredients" },
+                  { icon: Clock, label: "Preparation Time", value: "20–25 min" },
+                  { icon: Flame, label: "Calories", value: "620 kcal" },
+                  { icon: Package, label: "Ingredients", value: "12 Items", link: "View Ingredients" },
                 ].map(({ icon: Icon, label, value, link }) => (
                   <div key={label} className="rounded-2xl p-3.5" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
                     <Icon size={17} className="text-white/45 mb-2" />
@@ -3723,18 +3758,18 @@ function ARPage({ onBack, onSignUp }: { onBack: () => void; onSignUp: () => void
               <div className="mb-5">
                 <div className="text-white/35 text-[11px] font-semibold uppercase tracking-wider mb-2">Allergens</div>
                 <div className="flex flex-wrap gap-2">
-                  {["Gluten", "Dairy", "Eggs"].map(a => (
+                  {["Gluten", "Nuts", "Dairy"].map(a => (
                     <span key={a} className="px-2.5 py-1 rounded-full text-xs font-medium" style={{ background: "rgba(217,119,6,0.14)", color: "#D97706", border: "1px solid rgba(217,119,6,0.22)" }}>{a}</span>
                   ))}
                 </div>
               </div>
               <div className="flex items-center gap-2 mb-5">
-                <div className="flex">{[1,2,3,4,5].map(s => <Star key={s} size={13} className={s <= 4 ? "fill-amber-400 text-amber-400" : "text-white/20"} />)}</div>
-                <span className="text-white/50 text-xs">4.9 · 214 reviews</span>
+                <div className="flex">{[1,2,3,4,5].map(s => <Star key={s} size={13} className={s <= 5 ? "fill-amber-400 text-amber-400" : "text-white/20"} />)}</div>
+                <span className="text-white/50 text-xs">5.0 · 187 reviews</span>
               </div>
               <div className="flex gap-3">
                 <button onClick={onSignUp} className="flex-1 py-3.5 rounded-2xl font-bold text-white text-sm" style={{ background: "linear-gradient(135deg, #D97706, #B45309)" }}>
-                  Add to Cart — $42.00
+                  Add to Cart — $18.00
                 </button>
                 <button onClick={onSignUp} className="px-5 py-3.5 rounded-2xl font-semibold text-sm text-white/65 border border-white/15 hover:bg-white/8 transition-colors">
                   Details
@@ -4918,8 +4953,8 @@ function LandingPage({ onPortal }: { onPortal: (p: Portal) => void }) {
                   </div>
                   {/* Dish info bar */}
                   <div className="absolute bottom-6 left-3 right-3 bg-black/70 backdrop-blur-sm rounded-xl px-3 py-2 border border-white/10 pointer-events-none">
-                    <div className="text-white text-xs font-bold">Your GLB Model</div>
-                    <div className="text-amber-400 text-xs font-semibold">WebAR Preview · Tap to try</div>
+                    <div className="text-white text-xs font-bold">Rice & Curry Plate</div>
+                    <div className="text-amber-400 text-xs font-semibold">$18.00 · Tap to try AR</div>
                   </div>
                 </div>
               </div>
