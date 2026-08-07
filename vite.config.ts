@@ -16,9 +16,35 @@ function figmaAssetResolver() {
   }
 }
 
+// iOS Quick Look only unlocks its AR tab when the .usdz is served as
+// model/vnd.usdz+zip. Vite has no MIME entry for .usdz and sends an empty
+// Content-Type, which makes Quick Look fall back to Object-only mode.
+function usdzMimeType() {
+  return {
+    name: 'usdz-mime-type',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url && decodeURIComponent(req.url.split('?')[0]).endsWith('.usdz')) {
+          res.setHeader('Content-Type', 'model/vnd.usdz+zip')
+        }
+        next()
+      })
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url && decodeURIComponent(req.url.split('?')[0]).endsWith('.usdz')) {
+          res.setHeader('Content-Type', 'model/vnd.usdz+zip')
+        }
+        next()
+      })
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
     figmaAssetResolver(),
+    usdzMimeType(),
     // The React and Tailwind plugins are both required for Make, even if
     // Tailwind is not being actively used – do not remove them
     react(),
