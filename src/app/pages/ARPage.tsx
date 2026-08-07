@@ -181,6 +181,10 @@ export function ARPage({
       ? "/lava cake.glb"
       : `/${item.name}.glb`
     : "/sample.glb";
+  // iOS Quick Look only launches real (plane-anchored) AR for .usdz files — a
+  // .glb alone silently falls back to Quick Look's non-AR object viewer.
+  // Drop matching .usdz files into /public alongside the .glb ones.
+  const usdzSrc = glbSrc.replace(/\.glb$/, ".usdz");
 
   return (
     <div
@@ -468,6 +472,7 @@ export function ARPage({
               <model-viewer
                 ref={modelViewerRef}
                 src={glbSrc}
+                ios-src={usdzSrc}
                 alt="Rice and Curry Plate 3D model"
                 ar={view === "ar" ? true : undefined}
                 ar-modes="webxr scene-viewer quick-look"
