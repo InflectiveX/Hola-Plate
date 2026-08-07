@@ -184,12 +184,13 @@ export function ARPage({
   // iOS Quick Look only launches real (plane-anchored) AR for .usdz files — a
   // .glb alone makes Quick Look fall back to its non-AR object viewer, and a
   // dangling ios-src (pointing at a .usdz that doesn't exist) makes the AR
-  // button silently do nothing instead. Add a filename here the moment its
-  // .usdz lands in /public — until then we omit ios-src on purpose so the
-  // button keeps working (as the non-AR fallback) rather than dying silently.
-  const USDZ_READY = new Set<string>([]);
-  const usdzSrc = glbSrc.replace(/\.glb$/, ".usdz");
-  const iosSrc = USDZ_READY.has(usdzSrc) ? usdzSrc : undefined;
+  // button silently do nothing instead. Converted models live in /public/usdz;
+  // add a basename here the moment its .usdz lands there — until then we omit
+  // ios-src on purpose so the button keeps working (as the non-AR fallback)
+  // rather than dying silently.
+  const USDZ_READY = new Set<string>(["lava cake", "Miso Black Cod", "Saffron Lobster Risotto", "sample"]);
+  const glbBasename = glbSrc.replace(/^\//, "").replace(/\.glb$/, "");
+  const iosSrc = USDZ_READY.has(glbBasename) ? `/usdz/${glbBasename}.usdz` : undefined;
 
   return (
     <div
