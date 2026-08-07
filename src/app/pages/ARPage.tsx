@@ -182,9 +182,14 @@ export function ARPage({
       : `/${item.name}.glb`
     : "/sample.glb";
   // iOS Quick Look only launches real (plane-anchored) AR for .usdz files — a
-  // .glb alone silently falls back to Quick Look's non-AR object viewer.
-  // Drop matching .usdz files into /public alongside the .glb ones.
+  // .glb alone makes Quick Look fall back to its non-AR object viewer, and a
+  // dangling ios-src (pointing at a .usdz that doesn't exist) makes the AR
+  // button silently do nothing instead. Add a filename here the moment its
+  // .usdz lands in /public — until then we omit ios-src on purpose so the
+  // button keeps working (as the non-AR fallback) rather than dying silently.
+  const USDZ_READY = new Set<string>([]);
   const usdzSrc = glbSrc.replace(/\.glb$/, ".usdz");
+  const iosSrc = USDZ_READY.has(usdzSrc) ? usdzSrc : undefined;
 
   return (
     <div
@@ -472,7 +477,7 @@ export function ARPage({
               <model-viewer
                 ref={modelViewerRef}
                 src={glbSrc}
-                ios-src={usdzSrc}
+                ios-src={iosSrc}
                 alt="Rice and Curry Plate 3D model"
                 ar={view === "ar" ? true : undefined}
                 ar-modes="webxr scene-viewer quick-look"
