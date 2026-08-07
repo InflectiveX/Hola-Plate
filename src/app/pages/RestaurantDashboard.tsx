@@ -149,6 +149,7 @@ import {
   qrScanTrend,
 } from "../data";
 import { AIMenuBuilder } from "./AIMenuBuilder";
+import { MockQRCode } from "../components/shared/MockQRCode";
 
 export function RestaurantDashboard({
   restaurant,
@@ -160,7 +161,7 @@ export function RestaurantDashboard({
   onLaunchAR?: (item: AIBuilderItem) => void;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [tab, setTab] = useState<"reception" | "menu" | "manager" | "kitchen">(
+  const [tab, setTab] = useState<"reception" | "menu" | "manager" | "kitchen" | "aibuilder" | "qr" | "public_menu">(
     "reception",
   );
   const [orders, setOrders] = useState<Order[]>(SharedData.LIVE_ORDERS);
@@ -248,6 +249,9 @@ export function RestaurantDashboard({
   const sidebarTabs = [
     { id: "reception", label: "Reception", icon: Bell },
     { id: "menu", label: "Menu", icon: Utensils },
+    { id: "aibuilder", label: "AI Menu Builder", icon: Wand2 },
+    { id: "qr", label: "QR Manager", icon: QrCode },
+    { id: "public_menu", label: "Public Menu", icon: Globe },
     { id: "manager", label: "Analytics", icon: BarChart2 },
     { id: "kitchen", label: "Kitchen", icon: ChefHat },
   ] as const;

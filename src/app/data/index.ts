@@ -1,5 +1,24 @@
-import type { Table, StaffMember } from "../types";
+import type { Table, StaffMember, FoodModel } from "../types";
 import { MenuItem, AIBuilderItem, Restaurant, Order } from "../types";
+
+/**
+ * Registry of 3D food models (GLB for web viewer, USDZ for iOS Quick Look AR).
+ * Single source of truth — referenced by ARPage, PublicMenu, and AIMenuBuilder.
+ */
+export const FOOD_MODELS: Record<string, FoodModel> = {
+  "Saffron Lobster Risotto": {
+    glb: "/Saffron Lobster Risotto.glb",
+    usdz: "/usdz/Saffron Lobster Risotto.usdz",
+  },
+  "Truffle Burrata Flatbread": { glb: "/Truffle Burrata Flatbread.glb" },
+  "Miso Black Cod": {
+    glb: "/Miso Black Cod.glb",
+    usdz: "/usdz/Miso Black Cod.usdz",
+  },
+  "Valrhona Lava Cake": { glb: "/lava cake.glb", usdz: "/usdz/lava cake.usdz" },
+  "Yuzu Tart": { glb: "/Yuzu Tart.glb" },
+  "Smoked Duck Confit": { glb: "/Smoked Duck Confit.glb" },
+};
 
 export const CATEGORIES = [
   "All",
@@ -474,6 +493,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     name: "Saffron Lobster Risotto",
     category: "Mains",
     cuisine: "Italian",
+    restaurantId: "r1",
     branch: "Main Branch",
     description:
       "Carnaroli risotto with whole Maine lobster, saffron bisque, micro herbs and a drizzle of lobster oil.",
@@ -509,7 +529,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     menuViews: 1240,
     arPreviews: 428,
     ordersPlaced: 186,
-    conversionRate: 15.0,
+    conversionRate: 15,
     lastUpdated: "Jul 24, 2025",
   },
   {
@@ -517,6 +537,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     name: "Truffle Burrata Flatbread",
     category: "Appetizers",
     cuisine: "Modern European",
+    restaurantId: "r1",
     branch: "Main Branch",
     description:
       "Hand-stretched flatbread, whipped burrata, summer truffle shavings, cherry tomato confit and aged balsamic.",
@@ -551,7 +572,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     menuViews: 892,
     arPreviews: 314,
     ordersPlaced: 143,
-    conversionRate: 16.0,
+    conversionRate: 16,
     lastUpdated: "Jul 23, 2025",
   },
   {
@@ -559,6 +580,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     name: "Miso Black Cod",
     category: "Seafood",
     cuisine: "Japanese",
+    restaurantId: "r2",
     branch: "Harbourside",
     description:
       "48-hour miso-marinated black cod, dashi broth, pickled daikon, yuzu foam and crispy shallots.",
@@ -586,7 +608,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     nutrition: { protein: 38, carbs: 14, fat: 18, fiber: 2 },
     image:
       "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=500&h=380&fit=crop&auto=format",
-    hasAR: false,
+    hasAR: true,
     status: "published",
     publicUrl: "holoplate.app/m/miso-black-cod",
     qrScans: 189,
@@ -601,6 +623,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     name: "Valrhona Lava Cake",
     category: "Desserts",
     cuisine: "French",
+    restaurantId: "r1",
     branch: "Main Branch",
     description:
       "Warm Valrhona 72% dark chocolate fondant, liquid salted caramel centre, vanilla Chantilly and hazelnut praline.",
@@ -643,6 +666,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     name: "Yuzu Tart",
     category: "Desserts",
     cuisine: "French-Japanese",
+    restaurantId: "r2",
     branch: "Harbourside",
     description:
       "Crisp pâte sablée shell, yuzu cremeux, Italian meringue torched to order, candied yuzu zest.",
@@ -669,8 +693,8 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     nutrition: { protein: 6, carbs: 46, fat: 18, fiber: 2 },
     image:
       "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=500&h=380&fit=crop&auto=format",
-    hasAR: false,
-    status: "draft",
+    hasAR: true,
+    status: "published",
     publicUrl: "holoplate.app/m/yuzu-tart",
     qrScans: 0,
     menuViews: 12,
@@ -684,6 +708,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     name: "Smoked Duck Confit",
     category: "Mains",
     cuisine: "French",
+    restaurantId: "r3",
     branch: "Main Branch",
     description:
       "Cherry-smoked duck leg confit, lentilles du Puy, foie gras velouté and crispy duck crackling.",
@@ -713,7 +738,7 @@ export const AI_BUILDER_ITEMS: AIBuilderItem[] = [
     image:
       "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=500&h=380&fit=crop&auto=format",
     hasAR: true,
-    status: "archived",
+    status: "published",
     publicUrl: "holoplate.app/m/smoked-duck-confit",
     qrScans: 88,
     menuViews: 340,

@@ -18,10 +18,13 @@ import {
 import { AuthLogo } from "../atoms/AuthLogo";
 import { AuthInput } from "../atoms/AuthInput";
 import { useAuthForm } from "../molecules/useAuthForm";
+import { useAppContext } from "@/app/context/AppContext";
+import { MOCK_RESTAURANTS } from "@/app/data";
 
 /** Organism: restaurant-management sign-in / register / forgot-password screen at /auth/rms. */
 export function RMSLoginPage() {
   const navigate = useNavigate();
+  const { setActiveRestaurant } = useAppContext();
   const {
     tab,
     setTab,
@@ -32,7 +35,10 @@ export function RMSLoginPage() {
     registerForm,
     forgotForm,
     submit,
-  } = useAuthForm(() => navigate("/owner"));
+  } = useAuthForm(() => {
+    setActiveRestaurant(MOCK_RESTAURANTS[0]);
+    navigate("/rms/reception");
+  });
   const form =
     tab === "signin"
       ? signInForm
