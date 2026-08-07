@@ -401,10 +401,108 @@ export function AIMenuBuilder({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.05 }}
-                  className="bg-card rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative group"
+                  className="bg-card rounded-2xl border border-border shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative group"
+                  style={{ zIndex: activeDropdown === item.id ? 40 : 1 }}
                 >
+                  {/* 3-Dots Options Menu Button (Positioned over card top-right) */}
+                  <div className="absolute top-3 right-3 z-30">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveDropdown(activeDropdown === item.id ? null : item.id);
+                      }}
+                      className="p-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-colors shadow-sm"
+                      title="More Options"
+                    >
+                      <MoreVertical size={16} />
+                    </button>
+
+                    {/* 3-Dots Dropdown Menu */}
+                    {activeDropdown === item.id && (
+                      <div
+                        className="absolute right-0 mt-2 w-48 bg-white text-gray-900 rounded-2xl shadow-2xl border border-gray-100 py-1.5 z-50 text-xs animate-in fade-in zoom-in-95"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            notify(`Editing ${item.name}`);
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-gray-50 flex items-center gap-2.5 font-semibold text-gray-700 transition-colors"
+                        >
+                          <Edit3 size={14} className="text-blue-500" /> Edit Dish
+                        </button>
+                        <button
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            const dup = {
+                              ...item,
+                              id: `aib-${Date.now()}`,
+                              name: item.name + " (Copy)",
+                              status: "draft" as const,
+                              qrScans: 0,
+                              menuViews: 0,
+                              arPreviews: 0,
+                              ordersPlaced: 0,
+                            };
+                            setItems((p) => [dup, ...p]);
+                            notify(`Duplicated ${item.name}`);
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-gray-50 flex items-center gap-2.5 font-semibold text-gray-700 transition-colors"
+                        >
+                          <Copy size={14} className="text-purple-500" /> Duplicate
+                        </button>
+                        <button
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            setItems((p) =>
+                              p.map((i) =>
+                                i.id === item.id
+                                  ? {
+                                      ...i,
+                                      status:
+                                        item.status === "published"
+                                          ? "archived"
+                                          : "published",
+                                    }
+                                  : i
+                              )
+                            );
+                            notify(
+                              item.status === "published"
+                                ? `${item.name} archived`
+                                : `${item.name} published`
+                            );
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-gray-50 flex items-center gap-2.5 font-semibold text-gray-700 transition-colors"
+                        >
+                          {item.status === "published" ? (
+                            <>
+                              <Archive size={14} className="text-amber-500" /> Archive Dish
+                            </>
+                          ) : (
+                            <>
+                              <Globe size={14} className="text-emerald-500" /> Publish Dish
+                            </>
+                          )}
+                        </button>
+                        <div className="my-1 border-t border-gray-100" />
+                        <button
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            setItems((p) => p.filter((i) => i.id !== item.id));
+                            notify(`${item.name} deleted`);
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-red-50 text-red-600 flex items-center gap-2.5 font-semibold transition-colors"
+                        >
+                          <Trash2 size={14} /> Delete Dish
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Image & Header Overlay */}
-                  <div className="relative h-48 bg-muted overflow-hidden">
+                  <div className="relative h-48 bg-muted rounded-t-2xl overflow-hidden">
                     <img
                       src={item.image}
                       alt={item.name}
@@ -429,103 +527,6 @@ export function AIMenuBuilder({
                         <span className="bg-black/60 backdrop-blur-md text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                           <Camera size={10} /> 3D AR
                         </span>
-                      )}
-                    </div>
-
-                    {/* 3-Dots Options Menu Button */}
-                    <div className="absolute top-3 right-3 z-10">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveDropdown(activeDropdown === item.id ? null : item.id);
-                        }}
-                        className="p-1.5 rounded-xl bg-black/50 hover:bg-black/80 text-white backdrop-blur-md transition-colors"
-                        title="More Options"
-                      >
-                        <MoreVertical size={16} />
-                      </button>
-
-                      {/* 3-Dots Dropdown Menu */}
-                      {activeDropdown === item.id && (
-                        <div
-                          className="absolute right-0 mt-2 w-44 bg-popover text-popover-foreground rounded-xl shadow-xl border border-border py-1.5 z-50 text-xs animate-in fade-in zoom-in-95"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            onClick={() => {
-                              setActiveDropdown(null);
-                              notify(`Editing ${item.name}`);
-                            }}
-                            className="w-full px-3 py-2 text-left hover:bg-muted flex items-center gap-2 font-medium"
-                          >
-                            <Edit3 size={13} className="text-blue-500" /> Edit Dish
-                          </button>
-                          <button
-                            onClick={() => {
-                              setActiveDropdown(null);
-                              const dup = {
-                                ...item,
-                                id: `aib-${Date.now()}`,
-                                name: item.name + " (Copy)",
-                                status: "draft" as const,
-                                qrScans: 0,
-                                menuViews: 0,
-                                arPreviews: 0,
-                                ordersPlaced: 0,
-                              };
-                              setItems((p) => [dup, ...p]);
-                              notify(`Duplicated ${item.name}`);
-                            }}
-                            className="w-full px-3 py-2 text-left hover:bg-muted flex items-center gap-2 font-medium"
-                          >
-                            <Copy size={13} className="text-purple-500" /> Duplicate
-                          </button>
-                          <button
-                            onClick={() => {
-                              setActiveDropdown(null);
-                              setItems((p) =>
-                                p.map((i) =>
-                                  i.id === item.id
-                                    ? {
-                                        ...i,
-                                        status:
-                                          item.status === "published"
-                                            ? "archived"
-                                            : "published",
-                                      }
-                                    : i
-                                )
-                              );
-                              notify(
-                                item.status === "published"
-                                  ? `${item.name} archived`
-                                  : `${item.name} published`
-                              );
-                            }}
-                            className="w-full px-3 py-2 text-left hover:bg-muted flex items-center gap-2 font-medium"
-                          >
-                            {item.status === "published" ? (
-                              <>
-                                <Archive size={13} className="text-amber-500" /> Archive
-                              </>
-                            ) : (
-                              <>
-                                <Globe size={13} className="text-emerald-500" /> Publish
-                              </>
-                            )}
-                          </button>
-                          <div className="my-1 border-t border-border" />
-                          <button
-                            onClick={() => {
-                              setActiveDropdown(null);
-                              setItems((p) => p.filter((i) => i.id !== item.id));
-                              notify(`${item.name} deleted`);
-                            }}
-                            className="w-full px-3 py-2 text-left hover:bg-red-50 text-red-600 flex items-center gap-2 font-medium"
-                          >
-                            <Trash2 size={13} /> Delete Dish
-                          </button>
-                        </div>
                       )}
                     </div>
 
