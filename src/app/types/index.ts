@@ -2,8 +2,8 @@ export type Portal =
   | "landing"
   | "auth"
   | "ar"
-  | "owner"
-  | "restaurant"
+  | "aib"
+  | "rms"
   | "customer"
   | "admin";
 export type ProductType = "rms" | "aib" | null;
@@ -76,11 +76,19 @@ export interface StaffMember {
   joined: string;
   orders: number;
 }
+/** 3D assets backing a dish. `glb` drives the web viewer, `usdz` iOS Quick Look AR. */
+export interface FoodModel {
+  glb: string;
+  usdz?: string;
+}
+
 export interface AIBuilderItem {
   id: string;
   name: string;
   category: string;
   cuisine: string;
+  /** Owning restaurant — see MOCK_RESTAURANTS. Drives the public menu at /menu/:restaurantId. */
+  restaurantId: string;
   branch: string;
   description: string;
   price: number;

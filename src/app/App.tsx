@@ -1,15 +1,38 @@
 import React from "react";
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+  useParams,
+} from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { AppProvider, useAppContext } from "./context/AppContext";
 import { Portal } from "./types";
+import { AI_BUILDER_ITEMS } from "./data";
 import { LandingPage } from "./pages/LandingPage";
 import { AuthRoutes } from "./pages/AuthPage";
-import { OwnerPortal } from "./pages/OwnerPortal";
-import { RestaurantDashboard } from "./pages/RestaurantDashboard";
+import { PublicMenuPage } from "./pages/PublicMenuPage";
+import { ARPage } from "./pages/ARPage";
+
+// Layout Wrappers
+import { AIBLayout } from "./layouts/AIBLayout";
+import { RMSLayout } from "./layouts/RMSLayout";
+import { CustomerLayout } from "./layouts/CustomerLayout";
+import { AdminLayout } from "./layouts/AdminLayout";
+
+// Sub-Page Components
+import { AIMenuBuilder } from "./pages/AIMenuBuilder";
+import { QRManagerPage } from "./pages/subpages/QRManagerPage";
+import { PublicMenuSettingsPage } from "./pages/subpages/PublicMenuSettingsPage";
+import { ReceptionPage } from "./pages/subpages/ReceptionPage";
+import { MenuManagementPage } from "./pages/subpages/MenuManagementPage";
+import { AnalyticsPage } from "./pages/subpages/AnalyticsPage";
+import { KitchenDisplayPage } from "./pages/subpages/KitchenDisplayPage";
+
 import { CustomerPortal } from "./pages/CustomerPortal";
 import { AdminPortal } from "./pages/AdminPortal";
-import { ARPage } from "./pages/ARPage";
 
 const fade = {
   initial: { opacity: 0 },
@@ -18,17 +41,16 @@ const fade = {
   transition: { duration: 0.25 },
 };
 
-function Page({ children }: { children: React.ReactNode }) {
+function Page({ children }: Readonly<{ children: React.ReactNode }>) {
   return <motion.div {...fade}>{children}</motion.div>;
 }
 
-/** Maps the legacy `Portal` union onto real URLs, for pages not yet migrated to useNavigate directly. */
 const PORTAL_PATH: Record<Portal, string> = {
   landing: "/",
   auth: "/auth",
   ar: "/ar",
-  owner: "/owner",
-  restaurant: "/restaurant",
+  aib: "/aib/builder",
+  rms: "/rms/reception",
   customer: "/customer",
   admin: "/admin",
 };
@@ -38,71 +60,26 @@ function LandingRoute() {
   return <LandingPage onPortal={(p) => navigate(PORTAL_PATH[p])} />;
 }
 
-function OwnerRoute() {
-  const navigate = useNavigate();
-  const { product, setActiveRestaurant, setArReturnPath, setArItem } = useAppContext();
-  return (
-    <OwnerPortal
-      onBack={() => navigate("/")}
-      onLaunchRestaurant={(r) => {
-        setActiveRestaurant(r);
-        navigate("/restaurant");
-      }}
-      onLaunchCustomer={() => navigate("/customer")}
-      product={product}
-      onLaunchAR={(item) => {
-        setArItem(item);
-        setArReturnPath("/owner");
-        navigate("/ar");
-      }}
-    />
-  );
-}
-
-function RestaurantRoute() {
-  const navigate = useNavigate();
-  const { activeRestaurant, setArReturnPath, setArItem } = useAppContext();
-  if (!activeRestaurant) return <Navigate to="/owner" replace />;
-  return (
-    <RestaurantDashboard
-      restaurant={activeRestaurant}
-      onBack={() => navigate("/owner")}
-      onLaunchAR={(item) => {
-        setArItem(item);
-        setArReturnPath("/restaurant");
-        navigate("/ar");
-      }}
-    />
-  );
-}
-
-function CustomerRoute() {
-  const navigate = useNavigate();
-  const { setArReturnPath } = useAppContext();
-  return (
-    <CustomerPortal
-      onBack={() => navigate("/")}
-      onAR={() => {
-        setArReturnPath("/customer");
-        navigate("/ar");
-      }}
-    />
-  );
-}
-
-function AdminRoute() {
-  const navigate = useNavigate();
-  return <AdminPortal onBack={() => navigate("/")} />;
-}
-
 function ARRoute() {
   const navigate = useNavigate();
-  const { arReturnPath, arItem } = useAppContext();
+  const { arReturnPath } = useAppContext();
+  const { itemId } = useParams<{ itemId: string }>();
+
+  const item = itemId
+    ? (AI_BUILDER_ITEMS.find((i) => i.id === itemId) ?? undefined)
+    : undefined;
+
   return (
     <ARPage
-      onBack={() => navigate(arReturnPath)}
+      onBack={() => {
+        if (arReturnPath) {
+          navigate(arReturnPath);
+        } else {
+          navigate(-1);
+        }
+      }}
       onSignUp={() => navigate("/auth")}
-      item={arItem ?? undefined}
+      item={item}
     />
   );
 }
@@ -114,13 +91,89 @@ export default function App() {
         <div className="size-full">
           <AnimatePresence mode="wait">
             <Routes>
-              <Route path="/" element={<Page><LandingRoute /></Page>} />
+              {/* Landing & Public Routes */}
+              <Route
+                path="/"
+                element={
+                  <Page>
+                    <LandingRoute />
+                  </Page>
+                }
+              />
               <Route path="/auth/*" element={<AuthRoutes />} />
-              <Route path="/owner" element={<Page><OwnerRoute /></Page>} />
-              <Route path="/restaurant" element={<Page><RestaurantRoute /></Page>} />
-              <Route path="/customer" element={<Page><CustomerRoute /></Page>} />
-              <Route path="/admin" element={<Page><AdminRoute /></Page>} />
-              <Route path="/ar" element={<Page><ARRoute /></Page>} />
+              <Route
+                path="/menu/:restaurantId"
+                element={
+                  <Page>
+                    <PublicMenuPage />
+                  </Page>
+                }
+              />
+
+              {/* 1. AIB Layout & Sub-Routes */}
+              <Route path="/aib" element={<AIBLayout />}>
+                <Route index element={<Navigate to="builder" replace />} />
+                <Route path="builder" element={<AIMenuBuilder />} />
+                <Route path="qr" element={<QRManagerPage />} />
+                <Route
+                  path="public-menu"
+                  element={<PublicMenuSettingsPage />}
+                />
+              </Route>
+
+              {/* 2. RMS Layout & Sub-Routes (Integrated with full AIB features) */}
+              <Route path="/rms" element={<RMSLayout />}>
+                <Route index element={<Navigate to="reception" replace />} />
+                <Route path="reception" element={<ReceptionPage />} />
+                <Route path="menu" element={<MenuManagementPage />} />
+                <Route path="aibuilder" element={<AIMenuBuilder />} />
+                <Route path="qr" element={<QRManagerPage />} />
+                <Route
+                  path="public-menu"
+                  element={<PublicMenuSettingsPage />}
+                />
+                <Route path="analytics" element={<AnalyticsPage />} />
+                <Route path="kitchen" element={<KitchenDisplayPage />} />
+              </Route>
+
+              {/* Legacy /restaurant fallback redirecting to /rms */}
+              <Route
+                path="/restaurant/*"
+                element={<Navigate to="/rms/reception" replace />}
+              />
+              <Route
+                path="/owner/*"
+                element={<Navigate to="/aib/builder" replace />}
+              />
+
+              {/* 3. Customer Layout & Routes */}
+              <Route path="/customer" element={<CustomerLayout />}>
+                <Route index element={<CustomerPortal />} />
+              </Route>
+
+              {/* 4. Admin Layout & Routes */}
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminPortal />} />
+              </Route>
+
+              {/* AR Routes */}
+              <Route
+                path="/ar/:itemId"
+                element={
+                  <Page>
+                    <ARRoute />
+                  </Page>
+                }
+              />
+              <Route
+                path="/ar"
+                element={
+                  <Page>
+                    <ARRoute />
+                  </Page>
+                }
+              />
+
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </AnimatePresence>

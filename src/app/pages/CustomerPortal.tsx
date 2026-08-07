@@ -5,15 +5,15 @@ import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import "@google/model-viewer";
 import logoSrc from "@/imports/image.png";
 import { CreditCard, Check, X, Plus, Minus, Search, LogOut, User, ChevronRight, Lock, Award, Mail, ArrowLeft, Utensils, ClipboardList, Banknote, CheckCircle, Smartphone, ShoppingCart, Heart, Flame, Camera, Star, Clock, ChevronDown, ChevronUp, ShoppingBag, Trash2, MapPin } from 'lucide-react';
-import { MenuItem, CartItem } from "../types";
-import { CATEGORIES, MENU_ITEMS } from "../data";
+import { MenuItem, CartItem, AIBuilderItem } from "../types";
+import { CATEGORIES, MENU_ITEMS, AI_BUILDER_ITEMS, FOOD_MODELS } from "../data";
 
 export function CustomerPortal({
   onBack,
   onAR,
 }: {
-  onBack: () => void;
-  onAR?: () => void;
+  onBack?: () => void;
+  onAR?: (item: MenuItem | AIBuilderItem) => void;
 }) {
   const [tab, setTab] = useState<"menu" | "tracking" | "profile">("menu");
   const [category, setCategory] = useState("All");
@@ -27,8 +27,14 @@ export function CustomerPortal({
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [tableNo] = useState(7);
 
-  const filtered = MENU_ITEMS.filter(
+  // Show only AI_BUILDER_ITEMS that:
+  // 1. Have a 3D model in FOOD_MODELS registry
+  // 2. Are published
+  // 3. Match category and search filters
+  const filtered = AI_BUILDER_ITEMS.filter(
     (i) =>
+      FOOD_MODELS[i.name] &&
+      i.status === "published" &&
       (category === "All" || i.category === category) &&
       (i.name.toLowerCase().includes(search.toLowerCase()) ||
         i.description.toLowerCase().includes(search.toLowerCase())),
@@ -37,14 +43,14 @@ export function CustomerPortal({
   const cartTotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
   const cartCount = cart.reduce((s, i) => s + i.quantity, 0);
 
-  const addToCart = (item: MenuItem) =>
+  const addToCart = (item: MenuItem | AIBuilderItem) =>
     setCart((p) => {
       const ex = p.find((c) => c.id === item.id);
       return ex
         ? p.map((c) =>
             c.id === item.id ? { ...c, quantity: c.quantity + 1 } : c,
           )
-        : [...p, { ...item, quantity: 1 }];
+        : [...p, { ...item, quantity: 1 } as CartItem];
     });
 
   const updateQty = (id: number, d: number) =>
@@ -171,11 +177,11 @@ export function CustomerPortal({
                     key={item.id}
                     item={item}
                     onAdd={addToCart}
-                    onAR={() => onAR?.()}
-                    fav={favs.includes(item.id)}
+                    onAR={() => onAR?.(item)}
+                    fav={favs.includes(item.id as any)}
                     onFav={(id) =>
                       setFavs((p) =>
-                        p.includes(id) ? p.filter((f) => f !== id) : [...p, id],
+                        p.includes(id as number) ? p.filter((f) => f !== id) : [...p, id as number],
                       )
                     }
                   />
@@ -620,11 +626,11 @@ function MenuCard({
   fav,
   onFav,
 }: {
-  item: MenuItem;
-  onAdd: (i: MenuItem) => void;
-  onAR: (i: MenuItem) => void;
+  item: MenuItem | AIBuilderItem;
+  onAdd: (i: MenuItem | AIBuilderItem) => void;
+  onAR: (i: MenuItem | AIBuilderItem) => void;
   fav: boolean;
-  onFav: (id: number) => void;
+  onFav: (id: number | string) => void;
 }) {
   return (
     <motion.div
@@ -660,7 +666,7 @@ function MenuCard({
             className={fav ? "fill-red-500 text-red-500" : "text-gray-400"}
           />
         </button>
-        {item.arModel && (
+        {("hasAR" in item ? item.hasAR : item.arModel) && (
           <button
             onClick={() => onAR(item)}
             className="absolute bottom-2 right-2 bg-amber-500 text-black text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-0.5 hover:bg-amber-400 transition-colors"

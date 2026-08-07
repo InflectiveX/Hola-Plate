@@ -355,6 +355,7 @@ export function LandingPage({
                   >
                     <model-viewer
                       src="/sample.glb"
+                      ios-src="/usdz/sample.usdz"
                       alt="Food dish 3D model preview"
                       auto-rotate
                       auto-rotate-delay={0}
@@ -1035,6 +1036,17 @@ export function LandingPage({
             </div>
             <div className="text-white/20 text-xs">
               Made with ❤️ for restaurants worldwide
+            </div>
+            <div className="text-white/20 text-xs">
+              Powered by{" "}
+              <a
+                href="https://inflectivex.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/40 hover:text-white/60 transition-colors font-semibold"
+              >
+                InflectiveX
+              </a>
             </div>
           </div>
         </div>

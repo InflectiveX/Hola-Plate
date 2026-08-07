@@ -11,7 +11,11 @@ export function ProductSelectPage() {
 
   const choose = (p: "rms" | "aib") => {
     setProduct(p);
-    navigate("/owner");
+    if (p === "rms") {
+      navigate("/restaurant");
+    } else {
+      navigate("/aib");
+    }
   };
 
   return (

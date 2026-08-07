@@ -13,7 +13,7 @@ import {
   Building2,
 } from "lucide-react";
 
-export function AdminPortal({ onBack }: { onBack: () => void }) {
+export function AdminPortal({ onBack }: { onBack?: () => void }) {
   const [tab, setTab] = useState("overview");
   const kpis = [
     {

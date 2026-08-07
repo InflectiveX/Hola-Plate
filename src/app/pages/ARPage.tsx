@@ -12,12 +12,12 @@ import {
   Clock,
   Package,
   Maximize2,
-  Smartphone,
   RotateCcw,
   Move,
   Flame,
 } from "lucide-react";
 import { AIBuilderItem, AuthView } from "../types";
+import { FOOD_MODELS } from "../data";
 
 export function ARPage({
   onBack,
@@ -176,23 +176,12 @@ export function ARPage({
     },
   ];
 
-  const glbSrc = item
-    ? item.name === "Valrhona Lava Cake"
-      ? "/lava cake.glb"
-      : `/${item.name}.glb`
-    : "/sample.glb";
-  // iOS Quick Look only launches real (plane-anchored) AR for .usdz files — a
-  // .glb alone makes Quick Look fall back to its non-AR object viewer, and a
-  // dangling ios-src (pointing at a .usdz that doesn't exist) makes the AR
-  // button silently do nothing instead. Converted models live in /public/usdz;
-  // add a basename here the moment its .usdz lands there — until then we omit
-  // ios-src on purpose so the button keeps working (as the non-AR fallback)
-  // rather than dying silently.
-  const USDZ_READY = new Set<string>(["lava cake", "Miso Black Cod", "Saffron Lobster Risotto", "sample"]);
-  const glbBasename = glbSrc.replace(/^\//, "").replace(/\.glb$/, "");
-  const iosSrc = USDZ_READY.has(glbBasename)
-    ? `/usdz/${encodeURIComponent(glbBasename)}.usdz`
-    : undefined;
+  // Look up the item's 3D model from the centralized FOOD_MODELS registry.
+  // Falls back to sample if no item provided (demo mode).
+  const itemName = item?.name;
+  const model = itemName ? FOOD_MODELS[itemName] : null;
+  const glbSrc = model?.glb || "/sample.glb";
+  const iosSrc = model?.usdz || "/usdz/sample.usdz";
 
   // model-viewer's own AR button hands the USDZ to Quick Look in a way that
   // leaves iOS stuck in Object-only mode. Linking straight at the .usdz with
@@ -206,6 +195,45 @@ export function ARPage({
     [],
   );
   const canQuickLookAR = isIOS && Boolean(iosSrc);
+
+  const renderStatusIndicator = () => {
+    if (cameraReady === "loading") {
+      return (
+        <>
+          <div className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+          <span className="text-blue-300/80 text-[10px]">
+            Requesting camera…
+          </span>
+        </>
+      );
+    }
+    if (cameraReady === "active" && phase === "scanning") {
+      return (
+        <>
+          <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+          <span className="text-amber-400/80 text-[10px]">
+            Scanning surface…
+          </span>
+        </>
+      );
+    }
+    if (cameraReady === "active") {
+      return (
+        <>
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <span className="text-emerald-400 text-[10px] font-medium">
+            AR Live · Surface detected
+          </span>
+        </>
+      );
+    }
+    return (
+      <>
+        <div className="w-1.5 h-1.5 rounded-full bg-red-400" />
+        <span className="text-red-300/80 text-[10px]">3D Preview Mode</span>
+      </>
+    );
+  };
 
   return (
     <div
@@ -302,35 +330,7 @@ export function ARPage({
               Powered by your device camera
             </div>
             <div className="flex items-center justify-center gap-1.5 mt-1">
-              {cameraReady === "loading" ? (
-                <>
-                  <div className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-                  <span className="text-blue-300/80 text-[10px]">
-                    Requesting camera…
-                  </span>
-                </>
-              ) : cameraReady === "active" && phase === "scanning" ? (
-                <>
-                  <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                  <span className="text-amber-400/80 text-[10px]">
-                    Scanning surface…
-                  </span>
-                </>
-              ) : cameraReady === "active" ? (
-                <>
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  <span className="text-emerald-400 text-[10px] font-medium">
-                    AR Live · Surface detected
-                  </span>
-                </>
-              ) : (
-                <>
-                  <div className="w-1.5 h-1.5 rounded-full bg-red-400" />
-                  <span className="text-red-300/80 text-[10px]">
-                    3D Preview Mode
-                  </span>
-                </>
-              )}
+              {renderStatusIndicator()}
             </div>
           </div>
 
@@ -597,10 +597,10 @@ export function ARPage({
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-white font-bold text-xs truncate">
-                {item?.name || "Rice & Curry Plate"} · GLB Model
+                {item?.name || "Smoked Duck Confit"} · GLB Model
               </div>
               <div className="text-amber-400 text-xs font-semibold">
-                ${item?.price ? item.price.toFixed(2) : "18.00"}
+                ${item?.price ? item.price.toFixed(2) : "52.00"}
               </div>
             </div>
             <ChevronRight

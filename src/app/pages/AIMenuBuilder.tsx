@@ -33,6 +33,9 @@ import {
   Archive,
   ChevronUp,
   Percent,
+  MoreVertical,
+  Grid,
+  List,
 } from "lucide-react";
 import {
   AreaChart,
@@ -54,15 +57,17 @@ import {
 import { MockQRCode } from "../components/shared/MockQRCode";
 
 export function AIMenuBuilder({
-  notify,
+  notify = (msg: string) => console.log(msg),
   onLaunchAR,
 }: Readonly<{
-  notify: (msg: string) => void;
+  notify?: (msg: string) => void;
   onLaunchAR?: (item: AIBuilderItem) => void;
 }>) {
   const [view, setView] = useState<"library" | "create" | "analytics">(
     "library",
   );
+  const [layoutMode, setLayoutMode] = useState<"cards" | "table">("cards");
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [items, setItems] = useState<AIBuilderItem[]>(AI_BUILDER_ITEMS);
   const [createStep, setCreateStep] = useState(1);
   const [aiGenerating, setAiGenerating] = useState(false);
@@ -80,7 +85,7 @@ export function AIMenuBuilder({
   const [qrItem, setQrItem] = useState<AIBuilderItem | null>(null);
   const [copied, setCopied] = useState(false);
   const [editItem, setEditItem] = useState<AIBuilderItem | null>(null);
-  const pageSize = 5;
+  const pageSize = layoutMode === "cards" ? 6 : 5;
 
   const [form, setForm] = useState({
     name: "",
@@ -145,6 +150,7 @@ export function AIMenuBuilder({
       name: form.name || "Untitled Dish",
       category: form.category,
       cuisine: form.cuisine,
+      restaurantId: "r2",
       branch: form.branch,
       description: form.description,
       price: form.price,
@@ -339,206 +345,438 @@ export function AIMenuBuilder({
               <option value="draft">Draft</option>
               <option value="archived">Archived</option>
             </select>
+
+            {/* Layout Mode Switcher */}
+            <div className="flex items-center gap-1 bg-muted p-1 rounded-xl border border-border ml-auto">
+              <button
+                onClick={() => setLayoutMode("cards")}
+                className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                  layoutMode === "cards"
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                title="Card View"
+              >
+                <Grid size={15} />
+                <span className="hidden sm:inline">Cards</span>
+              </button>
+              <button
+                onClick={() => setLayoutMode("table")}
+                className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                  layoutMode === "table"
+                    ? "bg-card text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+                title="Table View"
+              >
+                <List size={15} />
+                <span className="hidden sm:inline">Table</span>
+              </button>
+            </div>
           </div>
 
-          {/* Table */}
-          <div className="bg-card rounded-2xl border border-border overflow-x-auto">
-            <div className="min-w-[900px]">
-              {/* Table header */}
-              <div
-                className="grid items-center gap-2 px-4 py-3 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wide"
-                style={{
-                  gridTemplateColumns: "2fr 1fr 80px 90px 80px 90px 100px 80px",
+          {paged.length === 0 && (
+            <div className="flex flex-col items-center justify-center py-16 text-muted-foreground bg-card rounded-2xl border border-border">
+              <Utensils size={32} className="mb-3 opacity-30" />
+              <p className="text-sm">No items match your filters</p>
+              <button
+                onClick={() => {
+                  setSearch("");
+                  setFilterCat("All");
+                  setFilterStatus("all");
                 }}
+                className="mt-2 text-xs text-amber-600 hover:underline"
               >
-                <button
-                  onClick={() => handleSort("name")}
-                  className="flex items-center gap-1 hover:text-foreground transition-colors text-left"
-                >
-                  Name <SortIcon col="name" />
-                </button>
-                <span>Category</span>
-                <button
-                  onClick={() => handleSort("price")}
-                  className="flex items-center gap-1 hover:text-foreground transition-colors"
-                >
-                  Price <SortIcon col="price" />
-                </button>
-                <span>Status</span>
-                <button
-                  onClick={() => handleSort("qrScans")}
-                  className="flex items-center gap-1 hover:text-foreground transition-colors"
-                >
-                  QR Scans <SortIcon col="qrScans" />
-                </button>
-                <span>Views</span>
-                <button
-                  onClick={() => handleSort("lastUpdated")}
-                  className="flex items-center gap-1 hover:text-foreground transition-colors"
-                >
-                  Updated <SortIcon col="lastUpdated" />
-                </button>
-                <span className="text-right">Actions</span>
-              </div>
+                Clear filters
+              </button>
+            </div>
+          )}
 
-              {paged.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-                  <Utensils size={32} className="mb-3 opacity-30" />
-                  <p className="text-sm">No items match your filters</p>
-                  <button
-                    onClick={() => {
-                      setSearch("");
-                      setFilterCat("All");
-                      setFilterStatus("all");
-                    }}
-                    className="mt-2 text-xs text-amber-600 hover:underline"
-                  >
-                    Clear filters
-                  </button>
-                </div>
-              )}
-
+          {/* CARD GRID VIEW */}
+          {layoutMode === "cards" && paged.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {paged.map((item, idx) => (
                 <motion.div
                   key={item.id}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: idx * 0.04 }}
-                  className="grid items-center gap-2 px-4 py-3.5 border-b border-border last:border-0 hover:bg-muted/30 transition-colors group"
-                  style={{
-                    gridTemplateColumns:
-                      "2fr 1fr 80px 90px 80px 90px 100px 80px",
-                  }}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: idx * 0.05 }}
+                  className="bg-card rounded-2xl border border-border shadow-sm hover:shadow-md transition-all flex flex-col justify-between relative group"
+                  style={{ zIndex: activeDropdown === item.id ? 40 : 1 }}
                 >
-                  {/* Name + image */}
-                  <div className="flex items-center gap-3 min-w-0">
+                  {/* 3-Dots Options Menu Button (Positioned over card top-right) */}
+                  <div className="absolute top-3 right-3 z-30">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveDropdown(activeDropdown === item.id ? null : item.id);
+                      }}
+                      className="p-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white backdrop-blur-md transition-colors shadow-sm"
+                      title="More Options"
+                    >
+                      <MoreVertical size={16} />
+                    </button>
+
+                    {/* 3-Dots Dropdown Menu */}
+                    {activeDropdown === item.id && (
+                      <div
+                        className="absolute right-0 mt-2 w-48 bg-white text-gray-900 rounded-2xl shadow-2xl border border-gray-100 py-1.5 z-50 text-xs animate-in fade-in zoom-in-95"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            notify(`Editing ${item.name}`);
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-gray-50 flex items-center gap-2.5 font-semibold text-gray-700 transition-colors"
+                        >
+                          <Edit3 size={14} className="text-blue-500" /> Edit Dish
+                        </button>
+                        <button
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            const dup = {
+                              ...item,
+                              id: `aib-${Date.now()}`,
+                              name: item.name + " (Copy)",
+                              status: "draft" as const,
+                              qrScans: 0,
+                              menuViews: 0,
+                              arPreviews: 0,
+                              ordersPlaced: 0,
+                            };
+                            setItems((p) => [dup, ...p]);
+                            notify(`Duplicated ${item.name}`);
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-gray-50 flex items-center gap-2.5 font-semibold text-gray-700 transition-colors"
+                        >
+                          <Copy size={14} className="text-purple-500" /> Duplicate
+                        </button>
+                        <button
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            setItems((p) =>
+                              p.map((i) =>
+                                i.id === item.id
+                                  ? {
+                                      ...i,
+                                      status:
+                                        item.status === "published"
+                                          ? "archived"
+                                          : "published",
+                                    }
+                                  : i
+                              )
+                            );
+                            notify(
+                              item.status === "published"
+                                ? `${item.name} archived`
+                                : `${item.name} published`
+                            );
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-gray-50 flex items-center gap-2.5 font-semibold text-gray-700 transition-colors"
+                        >
+                          {item.status === "published" ? (
+                            <>
+                              <Archive size={14} className="text-amber-500" /> Archive Dish
+                            </>
+                          ) : (
+                            <>
+                              <Globe size={14} className="text-emerald-500" /> Publish Dish
+                            </>
+                          )}
+                        </button>
+                        <div className="my-1 border-t border-gray-100" />
+                        <button
+                          onClick={() => {
+                            setActiveDropdown(null);
+                            setItems((p) => p.filter((i) => i.id !== item.id));
+                            notify(`${item.name} deleted`);
+                          }}
+                          className="w-full px-3.5 py-2.5 text-left hover:bg-red-50 text-red-600 flex items-center gap-2.5 font-semibold transition-colors"
+                        >
+                          <Trash2 size={14} /> Delete Dish
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Image & Header Overlay */}
+                  <div className="relative h-48 bg-muted rounded-t-2xl overflow-hidden">
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="w-10 h-10 rounded-lg object-cover flex-shrink-0 border border-border"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
-                    <div className="min-w-0">
-                      <div className="font-semibold text-sm truncate">
-                        {item.name}
-                      </div>
-                      <div className="text-xs text-muted-foreground truncate flex items-center gap-1.5">
-                        <span>{item.cuisine}</span>
-                        {item.hasAR && (
-                          <span className="inline-flex items-center gap-0.5 text-amber-600 bg-amber-50 px-1.5 rounded-full text-[10px] font-medium">
-                            <Camera size={8} />
-                            AR
-                          </span>
-                        )}
-                      </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+
+                    {/* Status & AR badges */}
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                          item.status === "published"
+                            ? "bg-emerald-500 text-white"
+                            : item.status === "draft"
+                            ? "bg-amber-500 text-white"
+                            : "bg-gray-600 text-white"
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                      {item.hasAR && (
+                        <span className="bg-black/60 backdrop-blur-md text-amber-300 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <Camera size={10} /> 3D AR
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Price Tag Overlay */}
+                    <div className="absolute bottom-3 left-3 text-white">
+                      <div className="text-xl font-black">${item.price}</div>
                     </div>
                   </div>
-                  {/* Category */}
-                  <span className="text-sm text-muted-foreground">
-                    {item.category}
-                  </span>
-                  {/* Price */}
-                  <span className="text-sm font-semibold">${item.price}</span>
-                  {/* Status */}
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border w-fit ${statusBadge(item.status)}`}
-                  >
-                    {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
-                  </span>
-                  {/* QR Scans */}
-                  <span className="text-sm font-medium">
-                    {item.qrScans.toLocaleString()}
-                  </span>
-                  {/* Views */}
-                  <span className="text-sm text-muted-foreground">
-                    {item.menuViews.toLocaleString()}
-                  </span>
-                  {/* Updated */}
-                  <span className="text-xs text-muted-foreground">
-                    {item.lastUpdated}
-                  </span>
-                  {/* Actions */}
-                  <div className="flex items-center gap-1 justify-end">
-                    <button
-                      onClick={() => setQrItem(item)}
-                      title="View QR"
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-amber-600 hover:bg-amber-50 transition-colors"
-                    >
-                      <QrCode size={13} />
-                    </button>
-                    <button
-                      onClick={() => notify(`Editing ${item.name}`)}
-                      title="Edit"
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-600 hover:bg-blue-50 transition-colors"
-                    >
-                      <Edit3 size={13} />
-                    </button>
-                    <button
-                      onClick={() => {
-                        const dup = {
-                          ...item,
-                          id: `aib-${Date.now()}`,
-                          name: item.name + " (Copy)",
-                          status: "draft" as const,
-                          qrScans: 0,
-                          menuViews: 0,
-                          arPreviews: 0,
-                          ordersPlaced: 0,
-                        };
-                        setItems((p) => [dup, ...p]);
-                        notify(`Duplicated ${item.name}`);
-                      }}
-                      title="Duplicate"
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-purple-600 hover:bg-purple-50 transition-colors"
-                    >
-                      <Copy size={13} />
-                    </button>
-                    <button
-                      onClick={() => {
-                        setItems((p) =>
-                          p.map((i) =>
-                            i.id === item.id
-                              ? {
-                                  ...i,
-                                  status:
-                                    item.status === "published"
-                                      ? "archived"
-                                      : "published",
-                                }
-                              : i,
-                          ),
-                        );
-                        notify(
-                          item.status === "published"
-                            ? `${item.name} archived`
-                            : `${item.name} published`,
-                        );
-                      }}
-                      title={
-                        item.status === "published" ? "Archive" : "Publish"
-                      }
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
-                    >
-                      {item.status === "published" ? (
-                        <Archive size={13} />
-                      ) : (
-                        <Globe size={13} />
+
+                  {/* Card Content Details */}
+                  <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <h3
+                          className="font-bold text-foreground text-base line-clamp-1"
+                          style={{ fontFamily: "Outfit,sans-serif" }}
+                        >
+                          {item.name}
+                        </h3>
+                      </div>
+                      <div className="text-xs text-muted-foreground font-medium mb-2">
+                        {item.category} · {item.cuisine}
+                      </div>
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    {/* Stats Summary Line */}
+                    <div className="grid grid-cols-3 gap-2 py-2 border-y border-border text-center text-[11px] text-muted-foreground bg-muted/30 rounded-xl">
+                      <div>
+                        <div className="font-bold text-foreground">{item.qrScans}</div>
+                        <div className="text-[10px]">Scans</div>
+                      </div>
+                      <div>
+                        <div className="font-bold text-foreground">{item.menuViews}</div>
+                        <div className="text-[10px]">Views</div>
+                      </div>
+                      <div>
+                        <div className="font-bold text-foreground">{item.ordersPlaced}</div>
+                        <div className="text-[10px]">Orders</div>
+                      </div>
+                    </div>
+
+                    {/* Main Option Buttons on Card */}
+                    <div className="flex items-center gap-2 pt-1">
+                      {onLaunchAR && item.hasAR && (
+                        <button
+                          onClick={() => onLaunchAR(item)}
+                          className="flex-1 py-2 px-3 bg-amber-500 hover:bg-amber-600 text-black text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-xs"
+                        >
+                          <Camera size={14} /> View AR
+                        </button>
                       )}
-                    </button>
-                    <button
-                      onClick={() => {
-                        setItems((p) => p.filter((i) => i.id !== item.id));
-                        notify(`${item.name} deleted`);
-                      }}
-                      title="Delete"
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
-                    >
-                      <Trash2 size={13} />
-                    </button>
+                      <button
+                        onClick={() => setQrItem(item)}
+                        className="flex-1 py-2 px-3 bg-muted hover:bg-muted/80 text-foreground text-xs font-bold rounded-xl border border-border transition-all flex items-center justify-center gap-1.5"
+                      >
+                        <QrCode size={14} /> View QR
+                      </button>
+                    </div>
                   </div>
                 </motion.div>
               ))}
             </div>
-          </div>
+          )}
+
+          {/* TABLE VIEW */}
+          {layoutMode === "table" && paged.length > 0 && (
+            <div className="bg-card rounded-2xl border border-border overflow-x-auto">
+              <div className="min-w-[900px]">
+                {/* Table header */}
+                <div
+                  className="grid items-center gap-2 px-4 py-3 border-b border-border text-xs font-semibold text-muted-foreground uppercase tracking-wide"
+                  style={{
+                    gridTemplateColumns: "2fr 1fr 80px 90px 80px 90px 100px 80px",
+                  }}
+                >
+                  <button
+                    onClick={() => handleSort("name")}
+                    className="flex items-center gap-1 hover:text-foreground transition-colors text-left"
+                  >
+                    Name <SortIcon col="name" />
+                  </button>
+                  <span>Category</span>
+                  <button
+                    onClick={() => handleSort("price")}
+                    className="flex items-center gap-1 hover:text-foreground transition-colors"
+                  >
+                    Price <SortIcon col="price" />
+                  </button>
+                  <span>Status</span>
+                  <button
+                    onClick={() => handleSort("qrScans")}
+                    className="flex items-center gap-1 hover:text-foreground transition-colors"
+                  >
+                    QR Scans <SortIcon col="qrScans" />
+                  </button>
+                  <span>Views</span>
+                  <button
+                    onClick={() => handleSort("lastUpdated")}
+                    className="flex items-center gap-1 hover:text-foreground transition-colors"
+                  >
+                    Updated <SortIcon col="lastUpdated" />
+                  </button>
+                  <span className="text-right">Actions</span>
+                </div>
+
+                {paged.map((item, idx) => (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: idx * 0.04 }}
+                    className="grid items-center gap-2 px-4 py-3.5 border-b border-border last:border-0 hover:bg-muted/30 transition-colors group"
+                    style={{
+                      gridTemplateColumns:
+                        "2fr 1fr 80px 90px 80px 90px 100px 80px",
+                    }}
+                  >
+                    {/* Name + image */}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className="w-10 h-10 rounded-lg object-cover flex-shrink-0 border border-border"
+                      />
+                      <div className="min-w-0">
+                        <div className="font-semibold text-sm truncate">
+                          {item.name}
+                        </div>
+                        <div className="text-xs text-muted-foreground truncate flex items-center gap-1.5">
+                          <span>{item.cuisine}</span>
+                          {item.hasAR && (
+                            <span className="inline-flex items-center gap-0.5 text-amber-600 bg-amber-50 px-1.5 rounded-full text-[10px] font-medium">
+                              <Camera size={8} />
+                              AR
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    {/* Category */}
+                    <span className="text-sm text-muted-foreground">
+                      {item.category}
+                    </span>
+                    {/* Price */}
+                    <span className="text-sm font-semibold">${item.price}</span>
+                    {/* Status */}
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border w-fit ${statusBadge(item.status)}`}
+                    >
+                      {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+                    </span>
+                    {/* QR Scans */}
+                    <span className="text-sm font-medium">
+                      {item.qrScans.toLocaleString()}
+                    </span>
+                    {/* Views */}
+                    <span className="text-sm text-muted-foreground">
+                      {item.menuViews.toLocaleString()}
+                    </span>
+                    {/* Updated */}
+                    <span className="text-xs text-muted-foreground">
+                      {item.lastUpdated}
+                    </span>
+                    {/* Actions */}
+                    <div className="flex items-center gap-1 justify-end">
+                      <button
+                        onClick={() => setQrItem(item)}
+                        title="View QR"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-amber-600 hover:bg-amber-50 transition-colors"
+                      >
+                        <QrCode size={13} />
+                      </button>
+                      <button
+                        onClick={() => notify(`Editing ${item.name}`)}
+                        title="Edit"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                      >
+                        <Edit3 size={13} />
+                      </button>
+                      <button
+                        onClick={() => {
+                          const dup = {
+                            ...item,
+                            id: `aib-${Date.now()}`,
+                            name: item.name + " (Copy)",
+                            status: "draft" as const,
+                            qrScans: 0,
+                            menuViews: 0,
+                            arPreviews: 0,
+                            ordersPlaced: 0,
+                          };
+                          setItems((p) => [dup, ...p]);
+                          notify(`Duplicated ${item.name}`);
+                        }}
+                        title="Duplicate"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-purple-600 hover:bg-purple-50 transition-colors"
+                      >
+                        <Copy size={13} />
+                      </button>
+                      <button
+                        onClick={() => {
+                          setItems((p) =>
+                            p.map((i) =>
+                              i.id === item.id
+                                ? {
+                                    ...i,
+                                    status:
+                                      item.status === "published"
+                                        ? "archived"
+                                        : "published",
+                                  }
+                                : i,
+                            ),
+                          );
+                          notify(
+                            item.status === "published"
+                              ? `${item.name} archived`
+                              : `${item.name} published`,
+                          );
+                        }}
+                        title={
+                          item.status === "published" ? "Archive" : "Publish"
+                        }
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
+                      >
+                        {item.status === "published" ? (
+                          <Archive size={13} />
+                        ) : (
+                          <Globe size={13} />
+                        )}
+                      </button>
+                      <button
+                        onClick={() => {
+                          setItems((p) => p.filter((i) => i.id !== item.id));
+                          notify(`${item.name} deleted`);
+                        }}
+                        title="Delete"
+                        className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Pagination */}
           {totalPages > 1 && (

@@ -14,7 +14,7 @@ export function AIBLoginPage() {
   const { tab, setTab, showPass, setShowPass, loading, signInForm, registerForm, forgotForm, submit } = useAuthForm(
     () => {
       setProduct("aib");
-      navigate("/owner");
+      navigate("/aib/builder");
     },
   );
   const form = tab === "signin" ? signInForm : tab === "register" ? registerForm : forgotForm;

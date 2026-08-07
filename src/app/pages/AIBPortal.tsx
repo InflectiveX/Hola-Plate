@@ -61,7 +61,7 @@ import {
 import { MockQRCode } from "../components/shared/MockQRCode";
 import { AIMenuBuilder } from "./AIMenuBuilder";
 
-export function OwnerPortal({
+export function AIBPortal({
   onBack,
   onLaunchRestaurant,
   onLaunchCustomer,
@@ -85,7 +85,7 @@ export function OwnerPortal({
     | "analytics"
     | "subscription"
     | "settings"
-  >("overview");
+  >(product === "aib" ? "aibuilder" : "overview");
   const [restaurants, setRestaurants] =
     useState<Restaurant[]>(MOCK_RESTAURANTS);
   const [staff] = useState<StaffMember[]>(MOCK_STAFF);
@@ -130,7 +130,6 @@ export function OwnerPortal({
   }[] =
     product === "aib"
       ? [
-          { id: "overview", label: "Overview", icon: BarChart2 },
           {
             id: "aibuilder",
             label: "AI Menu Builder",
@@ -139,9 +138,6 @@ export function OwnerPortal({
           },
           { id: "qr", label: "QR Manager", icon: QrCode },
           { id: "public_menu", label: "Public Menu", icon: Globe },
-          { id: "analytics", label: "Analytics", icon: TrendingUp },
-          { id: "subscription", label: "Subscription", icon: CreditCard },
-          { id: "settings", label: "Settings", icon: Layers },
         ]
       : [
           { id: "overview", label: "Overview", icon: BarChart2 },
@@ -153,6 +149,7 @@ export function OwnerPortal({
             badge: "AI",
           },
           { id: "qr", label: "QR Manager", icon: QrCode },
+          { id: "public_menu", label: "Public Menu", icon: Globe },
           { id: "staff", label: "Staff", icon: Users },
           { id: "analytics", label: "Analytics", icon: TrendingUp },
           { id: "subscription", label: "Subscription", icon: CreditCard },
@@ -313,12 +310,7 @@ export function OwnerPortal({
               HoloPlate
             </span>
           </div>
-          <div className="text-white/40 text-xs mt-0.5">
-            {product === "aib"
-              ? "AI Menu Builder"
-              : product === "rms"
-                ? "Restaurant Management"
-                : "Owner Portal"}
+            AI Menu Builder Portal
           </div>
         </div>
         <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
@@ -1174,7 +1166,10 @@ export function OwnerPortal({
                     Control how your public menu appears to guests
                   </p>
                 </div>
-                <button className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors">
+                <button
+                  onClick={() => window.open("/menu/osteria-centrale", "_blank")}
+                  className="flex items-center gap-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-xl transition-colors"
+                >
                   <ExternalLink size={15} /> View Public Menu
                 </button>
               </div>
