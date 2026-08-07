@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import "@google/model-viewer";
 import {
@@ -190,7 +190,22 @@ export function ARPage({
   // rather than dying silently.
   const USDZ_READY = new Set<string>(["lava cake", "Miso Black Cod", "Saffron Lobster Risotto", "sample"]);
   const glbBasename = glbSrc.replace(/^\//, "").replace(/\.glb$/, "");
-  const iosSrc = USDZ_READY.has(glbBasename) ? `/usdz/${glbBasename}.usdz` : undefined;
+  const iosSrc = USDZ_READY.has(glbBasename)
+    ? `/usdz/${encodeURIComponent(glbBasename)}.usdz`
+    : undefined;
+
+  // model-viewer's own AR button hands the USDZ to Quick Look in a way that
+  // leaves iOS stuck in Object-only mode. Linking straight at the .usdz with
+  // rel="ar" is Apple's documented path and does open real AR, so on iOS we
+  // drive Quick Look ourselves and keep model-viewer purely as the 3D preview.
+  const isIOS = useMemo(
+    () =>
+      typeof navigator !== "undefined" &&
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)),
+    [],
+  );
+  const canQuickLookAR = isIOS && Boolean(iosSrc);
 
   return (
     <div
@@ -478,9 +493,9 @@ export function ARPage({
               <model-viewer
                 ref={modelViewerRef}
                 src={glbSrc}
-                ios-src={iosSrc}
+                ios-src={canQuickLookAR ? undefined : iosSrc}
                 alt="Rice and Curry Plate 3D model"
-                ar={view === "ar" ? true : undefined}
+                ar={view === "ar" && !canQuickLookAR ? true : undefined}
                 ar-modes="webxr scene-viewer quick-look"
                 ar-placement="floor"
                 camera-controls
@@ -502,23 +517,52 @@ export function ARPage({
                 }
               />
 
-              {/* AR launch hint for supported devices */}
+              {/* AR launch control for supported devices */}
               {view === "ar" && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 1.2 }}
-                  className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] pointer-events-none"
-                  style={{
-                    bottom: sheetOpen ? 320 : 170,
-                    background: "rgba(0,0,0,0.6)",
-                    backdropFilter: "blur(10px)",
-                    border: "1px solid rgba(217,119,6,0.3)",
-                    color: "rgba(251,191,36,0.9)",
-                  }}
+                  className="absolute left-1/2 -translate-x-1/2"
+                  style={{ bottom: sheetOpen ? 320 : 170 }}
                 >
-                  <Sparkles size={10} />
-                  Tap the AR button inside the viewer to place in your space
+                  {canQuickLookAR ? (
+                    /* Apple requires rel="ar" anchors to wrap an <img>, or
+                       Safari won't intercept the tap and open Quick Look. */
+                    <a
+                      rel="ar"
+                      href={iosSrc}
+                      className="flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold"
+                      style={{
+                        background: "linear-gradient(135deg, #F59E0B, #D97706)",
+                        color: "white",
+                        boxShadow: "0 6px 20px rgba(217,119,6,0.45)",
+                      }}
+                    >
+                      <img
+                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E"
+                        alt=""
+                        width={1}
+                        height={1}
+                        style={{ display: "block", width: 0, height: 0 }}
+                      />
+                      <Sparkles size={13} />
+                      View in your space
+                    </a>
+                  ) : (
+                    <div
+                      className="flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] pointer-events-none"
+                      style={{
+                        background: "rgba(0,0,0,0.6)",
+                        backdropFilter: "blur(10px)",
+                        border: "1px solid rgba(217,119,6,0.3)",
+                        color: "rgba(251,191,36,0.9)",
+                      }}
+                    >
+                      <Sparkles size={10} />
+                      Tap the AR button inside the viewer to place in your space
+                    </div>
+                  )}
                 </motion.div>
               )}
             </motion.div>
@@ -740,8 +784,12 @@ export function ARPage({
                 },
                 {
                   n: 3,
-                  title: "Tap AR button in viewer",
-                  desc: "Hit the AR button inside model-viewer to place on a surface",
+                  title: canQuickLookAR
+                    ? "Tap “View in your space”"
+                    : "Tap AR button in viewer",
+                  desc: canQuickLookAR
+                    ? "Opens AR Quick Look so you can place the dish on a surface"
+                    : "Hit the AR button inside model-viewer to place on a surface",
                 },
                 {
                   n: 4,
