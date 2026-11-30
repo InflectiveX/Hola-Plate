@@ -163,7 +163,7 @@ export function ExplodingModel({ src, explode, hideNodes = [], autoRotate = true
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.12;
     renderer.domElement.style.cssText = "width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab";
     host.appendChild(renderer.domElement);
 
@@ -178,6 +178,10 @@ export function ExplodingModel({ src, explode, hideNodes = [], autoRotate = true
     const rim = new THREE.DirectionalLight(0xff6b5b, 1.2);
     rim.position.set(-4, 2, -3);
     scene.add(rim);
+    // Front fill: puts glossy highlights on the juicy parts facing the viewer.
+    const fill = new THREE.DirectionalLight(0xfff0dc, 1.1);
+    fill.position.set(-1.5, 1.2, 5);
+    scene.add(fill);
 
     const camera = new THREE.PerspectiveCamera(28, 1, 0.05, 100);
     const pivot = new THREE.Group(); // spins

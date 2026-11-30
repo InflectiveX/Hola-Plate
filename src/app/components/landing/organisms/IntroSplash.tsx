@@ -39,7 +39,7 @@ export function IntroSplash({ onDone }: Readonly<Props>) {
     >
       {/* soft red glow that blooms with the beam */}
       <motion.div
-        className="pointer-events-none absolute h-80 w-80 rounded-full blur-3xl"
+        className="pointer-events-none absolute h-[27rem] w-[27rem] rounded-full blur-3xl"
         style={{ background: RED }}
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 0.28, scale: 1 }}
@@ -47,10 +47,10 @@ export function IntroSplash({ onDone }: Readonly<Props>) {
       />
 
       <div className="relative">
-        <HoloPlateMark size={150} animation="intro" />
+        <HoloPlateMark size={204} animation="intro" />
       </div>
 
-      <div className="relative mt-6 flex overflow-hidden text-5xl tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
+      <div className="relative mt-7 flex overflow-hidden text-6xl tracking-tight" style={{ fontFamily: "Outfit, sans-serif" }}>
         {WORD.map((ch, i) => (
           <motion.span
             key={i}
@@ -65,7 +65,7 @@ export function IntroSplash({ onDone }: Readonly<Props>) {
       </div>
 
       <motion.div
-        className="relative mt-3 text-[11px] font-semibold uppercase tracking-[0.4em] text-white/50"
+        className="relative mt-4 text-[13px] font-semibold uppercase tracking-[0.4em] text-white/50"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.9, duration: 0.6 }}
