@@ -1,0 +1,32 @@
+name: Mirror to deploy repo
+
+# Vercel's Hobby plan cannot connect org-owned repos, so production deploys from
+# mrcentimetre/Hola-Plate. This keeps that repo's main in step with ours.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-to-deploy-repo
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # Otherwise checkout leaves GITHUB_TOKEN in an http.extraheader that
+          # applies to every github.com URL and overrides the push credentials.
+          persist-credentials: false
+
+      - name: Push main to deploy repo
+        env:
+          DEPLOY_REPO_TOKEN: ${{ secrets.DEPLOY_REPO_TOKEN }}
+        run: |
+          git push \
+            "https://x-access-token:${DEPLOY_REPO_TOKEN}@github.com/mrcentimetre/Hola-Plate.git" \
+            HEAD:main
