@@ -5,5 +5,9 @@ export const ROUTES = {
   STAFF_LOGIN: '/login/staff',
   ADMIN_LOGIN: '/login/admin',
   REGISTER: '/register',
-  FORGOT_PASSWORD: '/forgot-password'
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
+  ADMIN_REGISTRATIONS: '/admin/registrations',
+  DASHBOARD: '/dashboard',
+  ACCOUNT: '/account'
 } as const

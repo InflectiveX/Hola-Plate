@@ -110,3 +110,13 @@ export const apiErrorResponseSchema = z.object({
   details: z.unknown().optional(),
   requestId: z.string().optional()
 })
+
+export const resetPasswordFormSchema = z
+  .object({
+    password: newPasswordField,
+    confirmPassword: z.string().min(1, 'Type your password again')
+  })
+  .refine(value => value.password === value.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword']
+  })

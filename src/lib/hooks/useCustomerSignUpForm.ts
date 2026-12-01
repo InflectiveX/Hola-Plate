@@ -24,7 +24,6 @@ export function useCustomerSignUpForm() {
     password,
     handleSignUp,
     isSubmitting: signUp.isPending,
-    errorMessage: signUp.isError ? getErrorMessage(signUp.error) : undefined,
-    user: signUp.data?.user
+    errorMessage: signUp.isError ? getErrorMessage(signUp.error) : undefined
   }
 }

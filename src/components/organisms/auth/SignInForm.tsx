@@ -4,7 +4,6 @@ import { FIELD_LIMITS } from '@hola/shared'
 
 import { ActionButton, TextLink } from '@/components/atoms'
 import { FormAlert, FormField, PasswordField } from '@/components/molecules/auth'
-import { SignedInPanel } from '@/components/organisms/auth/SignedInPanel'
 import { FADE_UP, STAGGER_CONTAINER } from '@/lib/constants/motion'
 import { ROUTES } from '@/lib/constants/routes'
 import { useSignInForm } from '@/lib/hooks/useSignInForm'
@@ -15,9 +14,7 @@ interface SignInFormProps {
 }
 
 export function SignInForm({ portal }: SignInFormProps) {
-  const { register, errors, handleSignIn, isSubmitting, errorMessage, user } = useSignInForm(portal)
-
-  if (user) return <SignedInPanel user={user} />
+  const { register, errors, handleSignIn, isSubmitting, errorMessage } = useSignInForm(portal)
 
   return (
     <motion.form

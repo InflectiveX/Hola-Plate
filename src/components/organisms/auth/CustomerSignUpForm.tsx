@@ -9,15 +9,12 @@ import {
   PasswordField,
   PasswordStrengthMeter
 } from '@/components/molecules/auth'
-import { SignedInPanel } from '@/components/organisms/auth/SignedInPanel'
 import { FADE_UP, STAGGER_CONTAINER } from '@/lib/constants/motion'
 import { useCustomerSignUpForm } from '@/lib/hooks/useCustomerSignUpForm'
 
 export function CustomerSignUpForm() {
-  const { register, errors, password, handleSignUp, isSubmitting, errorMessage, user } =
+  const { register, errors, password, handleSignUp, isSubmitting, errorMessage } =
     useCustomerSignUpForm()
-
-  if (user) return <SignedInPanel user={user} />
 
   return (
     <motion.form

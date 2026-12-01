@@ -8,6 +8,7 @@ import type {
   registerRestaurantFormSchema,
   registerRestaurantRequestSchema,
   registrationResultSchema,
+  resetPasswordFormSchema,
   signInSchema
 } from '@hola/shared/validations/auth'
 
@@ -19,3 +20,4 @@ export type RegisterRestaurantRequest = z.infer<typeof registerRestaurantRequest
 export type AuthUserDto = z.infer<typeof authUserSchema>
 export type AuthSessionDto = z.infer<typeof authSessionSchema>
 export type RegistrationResultDto = z.infer<typeof registrationResultSchema>
+export type ResetPasswordFormInput = z.infer<typeof resetPasswordFormSchema>

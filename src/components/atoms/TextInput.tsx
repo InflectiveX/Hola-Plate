@@ -5,7 +5,7 @@ import { cn } from '@/app/components/ui/utils'
 type TextInputProps = InputHTMLAttributes<HTMLInputElement>
 
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput(
-  { className, type = 'text', id, name, placeholder, autoComplete, maxLength, ...rest },
+  { className, type = 'text', id, name, value, placeholder, autoComplete, maxLength, ...rest },
   ref
 ) {
   return (
@@ -14,6 +14,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
       id={id}
       name={name}
       type={type}
+      value={value}
       placeholder={placeholder}
       autoComplete={autoComplete}
       maxLength={maxLength}

@@ -23,7 +23,6 @@ export function useSignInForm(portal: PortalKey) {
     errors: form.formState.errors,
     handleSignIn,
     isSubmitting: signIn.isPending,
-    errorMessage: signIn.isError ? getErrorMessage(signIn.error) : undefined,
-    user: signIn.data?.user
+    errorMessage: signIn.isError ? getErrorMessage(signIn.error) : undefined
   }
 }

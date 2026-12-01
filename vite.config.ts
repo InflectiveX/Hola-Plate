@@ -59,6 +59,16 @@ export default defineConfig({
     },
   },
 
+  // The API lives in the Hola-Plate-API repository. Proxying keeps the refresh cookie same-origin.
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        rewrite: requestPath => requestPath.replace(/^\/api/, ''),
+      },
+    },
+  },
+
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
 })
