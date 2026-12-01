@@ -54,6 +54,8 @@ export default defineConfig({
     alias: {
       // Alias @ to the src directory
       '@': path.resolve(__dirname, './src'),
+      // Shared Zod schemas and constants (packages/shared)
+      '@hola/shared': path.resolve(__dirname, './packages/shared/src'),
     },
   },
 

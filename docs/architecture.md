@@ -248,12 +248,14 @@ Rule: if both apps need a shape, it is defined here once.
 
 ## 9. Current State & Migration
 
-The frontend was generated from Figma Make and predates these rules. Known gaps:
+The frontend was generated from Figma Make and predates these rules. The portals, auth screens and mock
+data were removed on branch `refactor/rebuild-foundation`; they are rebuilt from
+[user-stories.md](user-stories.md) and [roles-and-permissions.md](roles-and-permissions.md). Still there:
 
 - Single-package Vite app in `src/`; no `apps/` or `packages/` yet; no backend.
-- All data is mock data in `src/app/data/index.ts`; no HTTP layer or TanStack Query.
-- Two dish types (`MenuItem` with numeric id, `AIBuilderItem` with string id) — merge into one `MenuItem` with UUIDs when the menu module lands.
-- `tsconfig` has `strict: false`; relative imports are used; several pages exceed 500 lines (`AIMenuBuilder`, `AIBPortal`, `RestaurantDashboard`, `ARPage`, `CustomerPortal`).
+- Only the landing page (`src/app/pages/LandingPage.tsx`, `src/app/components/landing/`) and the shadcn
+  kit (`src/app/components/ui/`) remain. Landing links all point back to `/` until their pages exist.
+- `tsconfig` has `strict: false`; the landing components use relative imports.
 - No lint, typecheck, format or test scripts; formatting differs from `.prettierrc`.
 - 3D models are bundled in `public/`.
 
