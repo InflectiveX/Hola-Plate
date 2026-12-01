@@ -9,5 +9,6 @@ export const ROUTES = {
   RESET_PASSWORD: '/reset-password',
   ADMIN_REGISTRATIONS: '/admin/registrations',
   DASHBOARD: '/dashboard',
+  MENU: '/dashboard/menu',
   ACCOUNT: '/account'
 } as const

@@ -139,8 +139,10 @@ Zod schemas, types and constants used by the web app. The Go API repeats the fie
 ## 9. Current State
 
 - Built: landing page, sign-in portals, restaurant registration, password reset, saved sessions,
+  menu management (categories, dishes, publishing, sold out),
   role-protected pages, admin approval screen, owner status screen.
 - API built: sign-in, registration, sessions, password reset, admin approval endpoints.
-- Not built: role dashboards, resubmitting a rejected registration, plans, staff invites, menus, QR,
+- Not built: role dashboards, resubmitting a rejected registration, plans, staff invites, dish photos
+  and 3D models, public menu, QR,
   orders, email delivery.
 - `tsconfig` has `strict: false`; the landing components use relative imports.

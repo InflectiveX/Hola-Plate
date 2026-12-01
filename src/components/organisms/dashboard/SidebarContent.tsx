@@ -38,6 +38,7 @@ export function SidebarContent({ isCollapsed = false, onNavigate }: SidebarConte
             <li key={path}>
               <NavLink
                 to={path}
+                end
                 onClick={onNavigate}
                 title={isCollapsed ? label : undefined}
                 className={({ isActive }) =>

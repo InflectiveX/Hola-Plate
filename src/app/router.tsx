@@ -8,6 +8,7 @@ import { LandingRoute } from '@/app/LandingRoute'
 import { PageErrorState, PageSkeleton } from '@/components/shared'
 import { STAFF_ROLES } from '@/lib/auth/roleRoutes'
 import { ROUTES } from '@/lib/constants/routes'
+import { loadMenu } from '@/lib/menu/loadMenu'
 import { loadRegistrations } from '@/lib/restaurants/loadRegistrations'
 
 function lazyElement(load: () => Promise<{ default: ComponentType }>): ReactNode {
@@ -50,6 +51,17 @@ export const router = createBrowserRouter([
     element: (
       <RequireRole roles={STAFF_ROLES} loginPath={ROUTES.STAFF_LOGIN}>
         {lazyElement(() => import('@/pages/dashboard/DashboardPage'))}
+      </RequireRole>
+    )
+  },
+  {
+    path: ROUTES.MENU,
+    loader: loadMenu,
+    hydrateFallbackElement: <PageSkeleton />,
+    errorElement: <PageErrorState />,
+    element: (
+      <RequireRole roles={STAFF_ROLES} loginPath={ROUTES.STAFF_LOGIN}>
+        {lazyElement(() => import('@/pages/menu/MenuPage'))}
       </RequireRole>
     )
   },

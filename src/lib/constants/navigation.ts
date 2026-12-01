@@ -1,4 +1,4 @@
-import { ClipboardCheck, LayoutDashboard, UserRound } from 'lucide-react'
+import { ClipboardCheck, LayoutDashboard, UserRound, UtensilsCrossed } from 'lucide-react'
 
 import { type Role, ROLES } from '@hola/shared'
 
@@ -6,7 +6,8 @@ import { ROUTES } from '@/lib/constants/routes'
 import type { NavLinkItem } from '@/types/navigation'
 
 const STAFF_LINKS: readonly NavLinkItem[] = [
-  { label: 'Overview', path: ROUTES.DASHBOARD, icon: LayoutDashboard }
+  { label: 'Overview', path: ROUTES.DASHBOARD, icon: LayoutDashboard },
+  { label: 'Menu', path: ROUTES.MENU, icon: UtensilsCrossed }
 ]
 
 /** Only pages that exist. Add a link here when its page is built. */
