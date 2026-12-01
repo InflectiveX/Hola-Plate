@@ -2,9 +2,8 @@
 
 # Roles and Permissions
 
-Who can do what in Hola-Plate. The keys and the role → permission map here become
-`packages/shared/src/constants/roles.ts` and `permissions.ts`, used by the API guards (`@Roles`, `@Can`)
-and by the UI's `lib/access/can.ts`. User stories that use these permissions are in
+Who can do what in Hola-Plate. The API implements this map in `Hola-Plate-API`
+(`internal/access`). Role keys are repeated in `packages/shared/src/constants/roles.ts`. User stories that use these permissions are in
 [user-stories.md](user-stories.md).
 
 ---
@@ -92,7 +91,7 @@ moves to RMS.
 | Guest    | `GUEST`    | Scans a table QR without logging in. Gets a short-lived table session token. | Their own table session only |
 
 Anyone without a token (a phone that scans a dish QR) can still view public menus, dish pages and AR.
-Those routes are `@Public()` and listed in `common/constants/public-routes.ts`.
+Those routes are `@Public()` and listed in the API's `server.PublicRoutes`.
 
 ---
 
@@ -223,4 +222,4 @@ when payment is recorded.
 5. Diner endpoints filter by the caller's own `customerId` or table session. A guest token only works for
    the table and session it was issued for, and expires when the session is paid or after 6 hours.
 6. Platform admins use `admin/*` endpoints only. They can't call tenant endpoints.
-7. Role and permission strings are never compared inline. Use `ROLES.*` and `PERMISSIONS.*`.
+7. Role and permission strings are never compared inline. Use the named constants.
