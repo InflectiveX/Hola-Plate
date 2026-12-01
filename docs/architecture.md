@@ -126,7 +126,9 @@ Zod schemas, types and constants used by the web app. The Go API repeats the fie
 
 - Route-level code splitting; lazy 3D and charts.
 - TanStack Query cache tiers (realtime 0–30 s, default 5 min, stable 60 min).
-- The database sleeps when idle, so nothing queries it on a timer.
+- Table, order, kitchen, bill and guest order screens refresh every 5 seconds while the tab is
+  visible, until WebSockets replace this. An open screen keeps the database awake; no other screen
+  queries on a timer.
 
 ## 8. Testing Strategy
 
@@ -139,10 +141,11 @@ Zod schemas, types and constants used by the web app. The Go API repeats the fie
 ## 9. Current State
 
 - Built: landing page, sign-in portals, restaurant registration, password reset, saved sessions,
-  menu management (categories, dishes, publishing, sold out),
-  role-protected pages, admin approval screen, owner status screen.
-- API built: sign-in, registration, sessions, password reset, admin approval endpoints.
-- Not built: role dashboards, resubmitting a rejected registration, plans, staff invites, dish photos
-  and 3D models, public menu, QR,
-  orders, email delivery.
+  menu management, public menu with custom look, QR codes, owner detail edits and resubmission,
+  restaurant suspension, admin approval screen, owner status screen, tables with ordering codes,
+  guest ordering, orders, kitchen board, bills and payment records, diner visits and favourites,
+  analytics.
+- API built: everything above (endpoints are listed in the `Hola-Plate-API` README).
+- Not built: plans, staff invites, dish photos and 3D models, AI menu generation, online payment,
+  email delivery.
 - `tsconfig` has `strict: false`; the landing components use relative imports.

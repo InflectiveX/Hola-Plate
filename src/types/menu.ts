@@ -9,3 +9,9 @@ export interface MenuItemRequest {
   allergens: string[]
   dietaryTags: string[]
 }
+
+export interface QrTarget {
+  name: string
+  slug: string
+  url: string
+}

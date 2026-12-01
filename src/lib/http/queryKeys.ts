@@ -20,3 +20,30 @@ export const menuKeys = {
   lists: () => [...menuKeys.all, 'items'] as const,
   list: (filters: MenuFilters) => [...menuKeys.lists(), filters] as const
 }
+
+export const publicMenuKeys = {
+  all: ['public-menu'] as const,
+  bySlug: (slug: string) => [...publicMenuKeys.all, 'menu', slug] as const,
+  settings: () => [...publicMenuKeys.all, 'settings'] as const
+}
+
+export const qrKeys = {
+  image: (url: string) => ['qr', url] as const
+}
+
+export const orderingKeys = {
+  all: ['ordering'] as const,
+  tables: () => [...orderingKeys.all, 'tables'] as const,
+  bill: (tableId: string) => [...orderingKeys.all, 'bill', tableId] as const,
+  orders: () => [...orderingKeys.all, 'orders'] as const,
+  orderList: (filters: object) => [...orderingKeys.orders(), filters] as const,
+  join: (token: string) => ['table-join', token] as const,
+  visit: (sessionToken: string) => ['table-visit', sessionToken] as const
+}
+
+export const insightKeys = {
+  visits: () => ['account', 'visits'] as const,
+  favourites: () => ['account', 'favourites'] as const,
+  analytics: () => ['analytics'] as const,
+  summary: (days: number) => [...insightKeys.analytics(), days] as const
+}

@@ -29,7 +29,7 @@ export const STATUS_INFO: Record<RestaurantStatus, StatusInfo> = {
     badge: 'bg-destructive/10 text-destructive',
     tint: 'from-destructive/15',
     title: 'Registration not approved',
-    message: 'Please contact HoloPlate about the reason below.'
+    message: 'Correct your details and send them again.'
   },
   [RESTAURANT_STATUS.SUSPENDED]: {
     label: 'Suspended',

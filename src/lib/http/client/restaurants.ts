@@ -2,6 +2,7 @@ import type {
   RegistrationFilters,
   RegistrationPageDto,
   RejectRegistrationInput,
+  RestaurantDetails,
   RestaurantDto
 } from '@hola/shared'
 import { registrationPageSchema, restaurantSchema } from '@hola/shared'
@@ -33,5 +34,26 @@ export async function rejectRegistration({
     method: 'POST',
     body: { reason }
   })
+  return restaurantSchema.parse(response)
+}
+
+export async function updateOwnRegistration(details: RestaurantDetails): Promise<RestaurantDto> {
+  const response = await apiClient('/restaurants/registration', { method: 'PUT', body: details })
+  return restaurantSchema.parse(response)
+}
+
+export async function suspendRegistration({
+  id,
+  reason
+}: RejectRegistrationInput & { id: string }): Promise<RestaurantDto> {
+  const response = await apiClient(`/admin/restaurants/${id}/suspend`, {
+    method: 'POST',
+    body: { reason }
+  })
+  return restaurantSchema.parse(response)
+}
+
+export async function reactivateRegistration(id: string): Promise<RestaurantDto> {
+  const response = await apiClient(`/admin/restaurants/${id}/reactivate`, { method: 'POST' })
   return restaurantSchema.parse(response)
 }

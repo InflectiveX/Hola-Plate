@@ -25,3 +25,14 @@ export type FilterField =
 export type FilterValues = Record<string, string>
 
 export type ViewMode = 'table' | 'cards'
+
+/** What a list screen needs to drive its filters and pages. */
+export interface ListControls {
+  filters: { page?: number; pageSize?: number }
+  values: FilterValues
+  activeCount: number
+  changeFilter: (key: string, value: string) => void
+  resetFilters: () => void
+  setPage: (page: number) => void
+  setPageSize: (pageSize: number) => void
+}

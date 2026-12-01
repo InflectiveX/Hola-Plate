@@ -9,6 +9,7 @@ interface RequestOptions {
   body?: unknown
   /** Sign-in and registration calls: no auth header and no refresh retry. */
   isPublic?: boolean
+  headers?: Record<string, string>
 }
 
 const OFFLINE_MESSAGE = "We can't reach HoloPlate right now. Check your connection and try again."
@@ -16,8 +17,9 @@ const REFRESH_LOCK = 'holoplate-session-refresh'
 
 let pendingRefresh: Promise<boolean> | null = null
 
-async function send(path: string, { method = 'GET', body, isPublic }: RequestOptions) {
-  const headers = new Headers()
+async function send(path: string, options: RequestOptions) {
+  const { method = 'GET', body, isPublic } = options
+  const headers = new Headers(options.headers)
   const token = tokenStore.get()
   if (body !== undefined) headers.set('Content-Type', 'application/json')
   if (token && !isPublic) headers.set('Authorization', `Bearer ${token}`)

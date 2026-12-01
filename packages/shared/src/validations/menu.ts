@@ -20,10 +20,12 @@ export const categoryListSchema = z.array(categorySchema)
 export const menuAccessSchema = z.object({
   canWrite: z.boolean(),
   canPublish: z.boolean(),
-  canToggleAvailability: z.boolean()
+  canToggleAvailability: z.boolean(),
+  hasTableService: z.boolean()
 })
 
 export const menuItemSchema = z.object({
+  slug: z.string(),
   id: z.uuid(),
   categoryId: z.uuid().nullable(),
   categoryName: z.string().nullable(),

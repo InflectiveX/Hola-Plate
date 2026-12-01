@@ -80,3 +80,7 @@ export async function updateMenuItemAvailability({
   })
   return menuItemSchema.parse(response)
 }
+
+export async function updateCategoryOrder(ids: string[]): Promise<void> {
+  await apiClient('/menu/categories/order', { method: 'PUT', body: { ids } })
+}

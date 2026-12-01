@@ -13,7 +13,13 @@ interface CategoryDialogProps {
 }
 
 export function CategoryDialog({ categories, onClose }: CategoryDialogProps) {
-  const { create, rename, remove } = useCategoryMutations()
+  const { create, rename, remove, reorder } = useCategoryMutations()
+  const ids = categories.map(category => category.id)
+  const move = (from: number, to: number) => {
+    const next = [...ids]
+    next.splice(to, 0, ...next.splice(from, 1))
+    reorder.mutate(next)
+  }
   const { register, errors, handleAdd } = useNewCategoryForm((name, done) =>
     create.mutate(name, { onSuccess: done })
   )
@@ -39,12 +45,16 @@ export function CategoryDialog({ categories, onClose }: CategoryDialogProps) {
           </ActionButton>
         </form>
         <ul className='flex flex-col gap-2'>
-          {categories.map(category => (
+          {categories.map((category, position) => (
             <CategoryRow
               key={category.id}
               category={category}
               onRename={name => rename.mutate({ id: category.id, name })}
               onDelete={() => remove.mutate(category.id)}
+              onMoveUp={position > 0 ? () => move(position, position - 1) : undefined}
+              onMoveDown={
+                position < ids.length - 1 ? () => move(position, position + 1) : undefined
+              }
             />
           ))}
         </ul>

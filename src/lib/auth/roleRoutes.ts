@@ -27,3 +27,5 @@ export const STAFF_ROLES: readonly Role[] = [
   ROLES.WAITER,
   ROLES.CASHIER
 ]
+
+export const MANAGER_ROLES: readonly Role[] = [ROLES.OWNER, ROLES.MANAGER]

@@ -6,17 +6,20 @@ import { useRejectForm } from '@/lib/hooks/useRejectForm'
 
 interface RejectRegistrationDialogProps {
   registration: RegistrationDto
-  onReject: (reason: string) => void
+  /** The action word, such as "Reject" or "Suspend". */
+  verb: string
+  onSubmit: (reason: string) => void
   onClose: () => void
 }
 
 export function RejectRegistrationDialog({
   registration,
-  onReject,
+  verb,
+  onSubmit,
   onClose
 }: RejectRegistrationDialogProps) {
   const { register, errors, handleReject } = useRejectForm(reason => {
-    onReject(reason)
+    onSubmit(reason)
     onClose()
   })
   const error = errors.reason?.message
@@ -25,7 +28,9 @@ export function RejectRegistrationDialog({
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className='rounded-3xl bg-card font-app'>
-        <DialogTitle>Reject {registration.name}</DialogTitle>
+        <DialogTitle>
+          {verb} {registration.name}
+        </DialogTitle>
         <DialogDescription>The owner receives this reason.</DialogDescription>
         <form noValidate onSubmit={handleReject} className='flex flex-col gap-3'>
           <label htmlFor='reject-reason' className='text-sm font-semibold'>
@@ -46,7 +51,7 @@ export function RejectRegistrationDialog({
               {error}
             </p>
           )}
-          <ActionButton type='submit'>Reject registration</ActionButton>
+          <ActionButton type='submit'>{verb} restaurant</ActionButton>
         </form>
       </DialogContent>
     </Dialog>

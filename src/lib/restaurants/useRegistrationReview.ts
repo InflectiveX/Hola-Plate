@@ -3,7 +3,12 @@ import { toast } from 'sonner'
 
 import type { RegistrationPageDto } from '@hola/shared'
 
-import { approveRegistration, rejectRegistration } from '@/lib/http/client/restaurants'
+import {
+  approveRegistration,
+  reactivateRegistration,
+  rejectRegistration,
+  suspendRegistration
+} from '@/lib/http/client/restaurants'
 import { restaurantKeys } from '@/lib/http/queryKeys'
 import { getErrorMessage } from '@/lib/utils/getErrorMessage'
 
@@ -52,5 +57,25 @@ export function useRegistrationReview() {
     onError: handleError
   })
 
-  return { approve, reject }
+  const suspend = useMutation({
+    mutationFn: suspendRegistration,
+    onMutate: input => removeOptimistically(queryClient, input.id),
+    onSuccess: restaurant => {
+      toast.success(`${restaurant.name} is suspended`)
+      return refresh()
+    },
+    onError: handleError
+  })
+
+  const reactivate = useMutation({
+    mutationFn: reactivateRegistration,
+    onMutate: id => removeOptimistically(queryClient, id),
+    onSuccess: restaurant => {
+      toast.success(`${restaurant.name} is active again`)
+      return refresh()
+    },
+    onError: handleError
+  })
+
+  return { approve, reject, suspend, reactivate }
 }

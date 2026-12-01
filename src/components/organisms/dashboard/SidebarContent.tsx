@@ -1,4 +1,5 @@
 import { Link, NavLink } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 
 import { HoloPlateLogo } from '@/app/components/landing/atoms/HoloPlateLogo'
 import { cn } from '@/app/components/ui/utils'
@@ -6,6 +7,7 @@ import { SessionActions } from '@/components/organisms/dashboard/SessionActions'
 import { useSession } from '@/lib/auth/sessionQuery'
 import { NAV_LINKS } from '@/lib/constants/navigation'
 import { ROUTES } from '@/lib/constants/routes'
+import { menuAccessQuery } from '@/lib/menu/menuQueries'
 
 interface SidebarContentProps {
   isCollapsed?: boolean
@@ -14,7 +16,10 @@ interface SidebarContentProps {
 
 export function SidebarContent({ isCollapsed = false, onNavigate }: SidebarContentProps) {
   const { data: user } = useSession()
-  const links = user ? NAV_LINKS[user.role] : []
+  const { data: access } = useQuery({ ...menuAccessQuery, enabled: Boolean(user?.restaurantId) })
+  const links = (user ? NAV_LINKS[user.role] : []).filter(
+    link => !link.needsTables || access?.hasTableService
+  )
 
   return (
     <div className='flex h-full flex-col bg-linear-to-b from-ink via-ink to-paprika-deep text-ink-foreground'>

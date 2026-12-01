@@ -1,3 +1,4 @@
+export * from '@/components/organisms/dashboard/EditRestaurantDialog'
 export * from '@/components/organisms/dashboard/MobileNav'
 export * from '@/components/organisms/dashboard/OwnerStatusContainer'
 export * from '@/components/organisms/dashboard/RegistrationDetailsDialog'

@@ -1,9 +1,13 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { motion } from 'motion/react'
+
+import { RESTAURANT_STATUS } from '@hola/shared'
 
 import { cn } from '@/app/components/ui/utils'
 import { ActionButton, PlateAvatar } from '@/components/atoms'
 import { DetailList, StatusBadge, TicketDivider } from '@/components/molecules/dashboard'
+import { EditRestaurantDialog } from '@/components/organisms/dashboard/EditRestaurantDialog'
 import { FADE_UP } from '@/lib/constants/motion'
 import { PRODUCT_LABELS, STATUS_INFO } from '@/lib/constants/restaurants'
 import { ownRegistrationQuery } from '@/lib/restaurants/restaurantQueries'
@@ -12,6 +16,7 @@ import { getInitials } from '@/lib/utils/getInitials'
 
 export function OwnerStatusContainer() {
   const { data, error, isFetching, refetch } = useQuery(ownRegistrationQuery)
+  const [isEditing, setIsEditing] = useState(false)
 
   if (error) {
     return (
@@ -27,6 +32,7 @@ export function OwnerStatusContainer() {
   }
 
   const { title, message, tint } = STATUS_INFO[data.status]
+  const isRejected = data.status === RESTAURANT_STATUS.REJECTED
   const details = [
     { label: 'Product', value: PRODUCT_LABELS[data.product] },
     { label: 'Cuisine', value: data.cuisine },
@@ -57,14 +63,28 @@ export function OwnerStatusContainer() {
       <TicketDivider />
       <div className='flex flex-col gap-5 p-6 pt-3'>
         <DetailList items={details} />
-        <ActionButton
-          variant='outline'
-          className='w-44'
-          isLoading={isFetching}
-          onClick={() => void refetch()}>
-          Check status
-        </ActionButton>
+        <div className='flex flex-wrap gap-3'>
+          {data.status !== RESTAURANT_STATUS.SUSPENDED && (
+            <ActionButton className='w-52' onClick={() => setIsEditing(true)}>
+              {isRejected ? 'Fix and resubmit' : 'Edit details'}
+            </ActionButton>
+          )}
+          <ActionButton
+            variant='outline'
+            className='w-44'
+            isLoading={isFetching}
+            onClick={() => void refetch()}>
+            Check status
+          </ActionButton>
+        </div>
       </div>
+      {isEditing && (
+        <EditRestaurantDialog
+          restaurant={data}
+          submitLabel={isRejected ? 'Resubmit for approval' : 'Save details'}
+          onClose={() => setIsEditing(false)}
+        />
+      )}
     </motion.section>
   )
 }

@@ -33,14 +33,24 @@ export function RegistrationListContainer() {
   const { filters, values, activeCount, changeFilter, resetFilters, setPage, setPageSize } =
     useRegistrationFilters()
   const { data, error, isPending, refetch } = useQuery(registrationListQuery(filters))
-  const { approve, reject } = useRegistrationReview()
+  const { approve, reject, suspend, reactivate } = useRegistrationReview()
   const [view, setView] = useStoredChoice('holoplate:registrations-view', VIEWS)
   const [viewing, setViewing] = useState<RegistrationDto | null>(null)
   const [rejecting, setRejecting] = useState<RegistrationDto | null>(null)
+  const [suspending, setSuspending] = useState<RegistrationDto | null>(null)
   const rows = data?.items ?? []
 
   const getRowActions = (row: RegistrationDto): RowAction[] => {
     const details = { label: 'View details', onSelect: () => setViewing(row) }
+    if (row.status === RESTAURANT_STATUS.ACTIVE) {
+      return [
+        details,
+        { label: 'Suspend', onSelect: () => setSuspending(row), isDestructive: true }
+      ]
+    }
+    if (row.status === RESTAURANT_STATUS.SUSPENDED) {
+      return [details, { label: 'Reactivate', onSelect: () => reactivate.mutate(row.id) }]
+    }
     if (row.status !== RESTAURANT_STATUS.PENDING_APPROVAL) return [details]
     return [
       details,
@@ -112,8 +122,17 @@ export function RegistrationListContainer() {
       {rejecting && (
         <RejectRegistrationDialog
           registration={rejecting}
-          onReject={reason => reject.mutate({ id: rejecting.id, reason })}
+          verb='Reject'
+          onSubmit={reason => reject.mutate({ id: rejecting.id, reason })}
           onClose={() => setRejecting(null)}
+        />
+      )}
+      {suspending && (
+        <RejectRegistrationDialog
+          registration={suspending}
+          verb='Suspend'
+          onSubmit={reason => suspend.mutate({ id: suspending.id, reason })}
+          onClose={() => setSuspending(null)}
         />
       )}
     </div>

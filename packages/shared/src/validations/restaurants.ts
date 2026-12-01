@@ -4,6 +4,7 @@ import { FIELD_LIMITS } from '@hola/shared/constants/field-limits'
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@hola/shared/constants/pagination'
 import { PRODUCT_KEYS } from '@hola/shared/constants/products'
 import { RESTAURANT_STATUS_KEYS } from '@hola/shared/constants/restaurant-status'
+import { registerRestaurantRequestSchema } from '@hola/shared/validations/auth'
 
 export const restaurantSchema = z.object({
   id: z.uuid(),
@@ -48,3 +49,8 @@ export const rejectRegistrationSchema = z.object({
     .min(1, 'Say why, so the owner can fix it')
     .max(FIELD_LIMITS.DESCRIPTION, `Keep it under ${FIELD_LIMITS.DESCRIPTION} characters`)
 })
+
+/** What an owner can correct. Limits match registration. */
+export const restaurantDetailsSchema = registerRestaurantRequestSchema
+  .pick({ cuisine: true, city: true, phone: true, restaurantName: true })
+  .transform(({ restaurantName, ...rest }) => ({ name: restaurantName, ...rest }))

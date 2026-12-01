@@ -6,9 +6,10 @@ import { ROLES } from '@hola/shared'
 import { RequireRole } from '@/app/guards/RequireRole'
 import { LandingRoute } from '@/app/LandingRoute'
 import { PageErrorState, PageSkeleton } from '@/components/shared'
-import { STAFF_ROLES } from '@/lib/auth/roleRoutes'
+import { MANAGER_ROLES, STAFF_ROLES } from '@/lib/auth/roleRoutes'
 import { ROUTES } from '@/lib/constants/routes'
 import { loadMenu } from '@/lib/menu/loadMenu'
+import { loadPublicMenu } from '@/lib/publicMenu/publicMenuQueries'
 import { loadRegistrations } from '@/lib/restaurants/loadRegistrations'
 
 function lazyElement(load: () => Promise<{ default: ComponentType }>): ReactNode {
@@ -65,6 +66,68 @@ export const router = createBrowserRouter([
       </RequireRole>
     )
   },
+  {
+    path: ROUTES.PUBLIC_SETTINGS,
+    errorElement: <PageErrorState />,
+    element: (
+      <RequireRole roles={MANAGER_ROLES} loginPath={ROUTES.STAFF_LOGIN}>
+        {lazyElement(() => import('@/pages/publicMenu/PublicSettingsPage'))}
+      </RequireRole>
+    )
+  },
+  {
+    path: ROUTES.QR_CODES,
+    errorElement: <PageErrorState />,
+    element: (
+      <RequireRole roles={MANAGER_ROLES} loginPath={ROUTES.STAFF_LOGIN}>
+        {lazyElement(() => import('@/pages/publicMenu/QrCodesPage'))}
+      </RequireRole>
+    )
+  },
+  {
+    path: ROUTES.TABLES,
+    errorElement: <PageErrorState />,
+    element: (
+      <RequireRole roles={STAFF_ROLES} loginPath={ROUTES.STAFF_LOGIN}>
+        {lazyElement(() => import('@/pages/service/TablesPage'))}
+      </RequireRole>
+    )
+  },
+  {
+    path: ROUTES.ORDERS,
+    errorElement: <PageErrorState />,
+    element: (
+      <RequireRole roles={STAFF_ROLES} loginPath={ROUTES.STAFF_LOGIN}>
+        {lazyElement(() => import('@/pages/service/OrdersPage'))}
+      </RequireRole>
+    )
+  },
+  {
+    path: ROUTES.KITCHEN,
+    errorElement: <PageErrorState />,
+    element: (
+      <RequireRole roles={STAFF_ROLES} loginPath={ROUTES.STAFF_LOGIN}>
+        {lazyElement(() => import('@/pages/service/KitchenPage'))}
+      </RequireRole>
+    )
+  },
+  {
+    path: ROUTES.ANALYTICS,
+    errorElement: <PageErrorState />,
+    element: (
+      <RequireRole roles={MANAGER_ROLES} loginPath={ROUTES.STAFF_LOGIN}>
+        {lazyElement(() => import('@/pages/service/AnalyticsPage'))}
+      </RequireRole>
+    )
+  },
+  lazyPage(ROUTES.TABLE_ORDER, () => import('@/pages/publicMenu/TableOrderPage')),
+  ...[ROUTES.PUBLIC_MENU, ROUTES.PUBLIC_DISH].map(path => ({
+    path,
+    loader: loadPublicMenu,
+    hydrateFallbackElement: <PageSkeleton />,
+    errorElement: <PageErrorState />,
+    element: lazyElement(() => import('@/pages/publicMenu/PublicMenuPage'))
+  })),
   {
     path: ROUTES.ACCOUNT,
     errorElement: <PageErrorState />,
