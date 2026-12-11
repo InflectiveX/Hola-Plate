@@ -20,7 +20,7 @@ export function PlanCard({ label, price, highlight, features, cta, onSelect }: R
       )}
       <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/60">{label}</div>
       <div className="mt-4 flex items-baseline gap-1">
-        <span style={{ fontFamily: DISPLAY, fontSize: "4rem", lineHeight: 1 }}>{price}</span>
+        <span style={{ fontFamily: DISPLAY, fontSize: "clamp(2.5rem, 11vw, 3.25rem)", lineHeight: 1 }}>{price}</span>
         {!custom && <span className="text-white/50">/mo</span>}
       </div>
       <ul className="mb-8 mt-8 flex-1 space-y-3">

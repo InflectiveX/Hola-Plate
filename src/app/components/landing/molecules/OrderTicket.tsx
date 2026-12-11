@@ -10,7 +10,7 @@ export function OrderTicket({ onPreview }: Readonly<Props>) {
     ["Guests", "4"],
     ["Time", "7:30 PM"],
     ["Kitchen", "Ready"],
-    ["Total", "$62.00"],
+    ["Total", "LKR 8,650"],
   ];
   return (
     <div className="relative w-[300px]">
