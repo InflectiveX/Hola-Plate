@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://e7f2b9c3-7f86-4a6b-91f9-2ae1c2e1c631-dev.e1-us-east-azure.choreoapis.dev/holoplate/holoplate-api/v1.0/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
