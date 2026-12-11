@@ -59,7 +59,7 @@ export function LandingNavbar({ onPortal }: Readonly<Props>) {
             className="whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold text-white transition-all sm:px-4 sm:text-sm"
             style={{ background: `linear-gradient(135deg, ${AMBER}, #B45309)` }}
           >
-            Start Free Trial
+            Get 5 Dishes Free
           </button>
           <button
             onClick={() => setMobileOpen((v) => !v)}

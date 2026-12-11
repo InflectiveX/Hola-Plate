@@ -17,9 +17,9 @@ export function PricingSection({ onPortal }: Readonly<Props>) {
         <Reveal className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
             <Kicker light>Pricing</Kicker>
-            <DisplayHeading className="mt-5 leading-[0.9] text-white">Simple. Transparent.</DisplayHeading>
+            <DisplayHeading className="mt-5 leading-[0.9] text-white">Pay once.</DisplayHeading>
           </div>
-          <p className="max-w-xs text-sm text-white/50">Start free for 14 days. No credit card required. Cancel anytime.</p>
+          <p className="max-w-xs text-sm text-white/50">Your first 5 dishes in 3D are free. After that you pay once, per dish, per restaurant or per product. No monthly fees.</p>
         </Reveal>
 
         <div className="mt-14 grid gap-5 md:grid-cols-3">
