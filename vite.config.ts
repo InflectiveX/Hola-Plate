@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 
 
 function figmaAssetResolver() {
@@ -49,6 +50,27 @@ export default defineConfig({
     // Tailwind is not being actively used – do not remove them
     react(),
     tailwindcss(),
+    VitePWA({
+      registerType: 'prompt',
+      includeAssets: ['favicon.svg', 'logo.svg', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'HoloPlate',
+        short_name: 'HoloPlate',
+        description: 'QR ordering, AR dish previews and restaurant management.',
+        theme_color: '#FAF7F2',
+        background_color: '#FAF7F2',
+        display: 'standalone',
+        icons: [
+          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // API calls and AR files opened as pages must reach the server, not get index.html.
+        navigateFallbackDenylist: [/^\/api\//, /\.(glb|usdz)(\?|$)/i],
+      },
+    }),
   ],
   resolve: {
     alias: {
