@@ -59,6 +59,19 @@ export default defineConfig({
       workbox: {
         // API calls and AR files opened as pages must reach the server, not get index.html.
         navigateFallbackDenylist: [/^\/api\//, /\.(glb|usdz)(\?|$)/i],
+        // Dish models are large, and ?v= changes with the file, so a cached copy is never stale.
+        runtimeCaching: [
+          {
+            // Starts at the scheme: Workbox only matches other origins from the start of the URL.
+            urlPattern: /^https?:\/\/.*\/public\/models\/.*/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'dish-models',
+              expiration: { maxEntries: 20, purgeOnQuotaError: true },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
     }),
   ],
