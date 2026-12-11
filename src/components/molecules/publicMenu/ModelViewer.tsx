@@ -52,7 +52,8 @@ export default function ModelViewer({
     'model-viewer',
     {
       'ref': handleElement,
-      'src': `${env.apiUrl}${url}`,
+      // blob: models are built in the browser (the landing demo); the rest come from the API.
+      'src': url.startsWith('blob:') ? url : `${env.apiUrl}${url}`,
       'alt': `3D model of ${name}`,
       'camera-controls': true,
       'auto-rotate': isCamera ? undefined : true,

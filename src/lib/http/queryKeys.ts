@@ -25,7 +25,8 @@ export const menuKeys = {
 export const publicMenuKeys = {
   all: ['public-menu'] as const,
   bySlug: (slug: string) => [...publicMenuKeys.all, 'menu', slug] as const,
-  settings: () => [...publicMenuKeys.all, 'settings'] as const
+  settings: () => [...publicMenuKeys.all, 'settings'] as const,
+  demoModel: () => [...publicMenuKeys.all, 'demo-model'] as const
 }
 
 export const qrKeys = {
