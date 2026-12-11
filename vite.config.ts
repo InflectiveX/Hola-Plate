@@ -52,20 +52,10 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'logo.svg', 'apple-touch-icon.png'],
-      manifest: {
-        name: 'HoloPlate',
-        short_name: 'HoloPlate',
-        description: 'QR ordering, AR dish previews and restaurant management.',
-        theme_color: '#FAF7F2',
-        background_color: '#FAF7F2',
-        display: 'standalone',
-        icons: [
-          { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-        ],
-      },
+      includeAssets: ['favicon.svg', 'logo.svg', 'apple-touch-icon.png', 'manifest.webmanifest'],
+      // public/manifest.webmanifest has no start_url, so the installed app opens the page it was
+      // installed from (a restaurant's menu, the staff login). The plugin always writes one.
+      manifest: false,
       workbox: {
         // API calls and AR files opened as pages must reach the server, not get index.html.
         navigateFallbackDenylist: [/^\/api\//, /\.(glb|usdz)(\?|$)/i],
