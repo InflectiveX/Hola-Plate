@@ -31,7 +31,7 @@ export function LandingNavbar({ onPortal }: Readonly<Props>) {
       aria-label="Main"
       className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${scrolled ? "border-b border-gray-100 bg-white/90 shadow-sm backdrop-blur-md" : "bg-transparent"}`}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
         <a href="#top" onClick={backToTop} className="shrink-0" aria-label="HoloPlate — back to top">
           <HoloPlateLogo tone={scrolled ? "dark" : "light"} size={38} animation="idle" />
         </a>
@@ -47,7 +47,7 @@ export function LandingNavbar({ onPortal }: Readonly<Props>) {
             </a>
           ))}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 sm:gap-3">
           <button
             onClick={() => onPortal("auth")}
             className={`hidden rounded-xl px-4 py-2 text-sm font-semibold transition-all md:block ${scrolled ? "text-gray-700 hover:text-gray-900" : "text-white/80 hover:text-white"}`}
@@ -56,10 +56,10 @@ export function LandingNavbar({ onPortal }: Readonly<Props>) {
           </button>
           <button
             onClick={() => onPortal("auth")}
-            className="rounded-xl px-4 py-2 text-sm font-bold text-white transition-all"
+            className="whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold text-white transition-all sm:px-4 sm:text-sm"
             style={{ background: `linear-gradient(135deg, ${AMBER}, #B45309)` }}
           >
-            Start Free Trial
+            Get 5 Dishes Free
           </button>
           <button
             onClick={() => setMobileOpen((v) => !v)}

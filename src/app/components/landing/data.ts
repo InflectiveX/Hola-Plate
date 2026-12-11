@@ -27,13 +27,13 @@ export type HeroDish = {
 export const heroBurger: HeroDish = {
   id: "burger",
   name: "Double Cheeseburger",
-  price: "$14",
+  price: "LKR 2,450",
   src: "/models/burger.glb",
   hideNodes: ["Cube.016"],
 };
 
 /** Shown with model-viewer if the burger cannot be loaded. */
-export const heroFallback: HeroDish = { id: "tart", name: "Yuzu Tart", price: "$11", src: "/Yuzu Tart.glb", orbit: "0deg 72deg 105%" };
+export const heroFallback: HeroDish = { id: "tart", name: "Yuzu Tart", price: "LKR 1,250", src: "/Yuzu Tart.glb", orbit: "0deg 72deg 105%" };
 
 /**
  * Credits for third-party 3D models shown on the page (rendered in the footer).
@@ -86,23 +86,27 @@ export const faqs = [
   { q: "How does the AI Menu Builder work?", a: "Our AI analyses your cuisine type, location, and preferences to generate complete menus with descriptions, pricing suggestions, nutrition info, and imagery — in seconds." },
   { q: "Do customers need to download an app?", a: "No. Customers simply scan your QR code with their smartphone camera. The menu opens instantly in their browser — no app download required." },
   { q: "How does WebAR food preview work?", a: "Dishes with AR enabled show a '3D Preview' button. Customers tap it and point their phone at any surface to see a life-size 3D render of the dish in their environment." },
-  { q: "Can I manage multiple restaurants?", a: "Yes. The Growth plan supports up to 5 restaurants, and Enterprise is unlimited. All managed from a single owner portal with unified analytics." },
+  { q: "Can I manage multiple restaurants?", a: "Yes. Each restaurant is paid for once, with no monthly fee, and we give one quote for a group of restaurants." },
+  { q: "Is there a monthly fee?", a: "No. You pay once, per dish, per restaurant or per product, and your first 5 dishes in 3D are free." },
   { q: "How long does setup take?", a: "Most restaurants are live within 2 hours. Sign up, create your restaurant, run the AI Menu Builder, generate QR codes, and you're ready to serve." },
 ];
 
 export type Plan = {
   key: string;
   label: string;
+  /** Headline in place of a price: prices are quoted, not listed. */
   price: string;
+  /** How it's paid, shown under the headline. */
+  note: string;
   highlight: boolean;
   features: string[];
   cta: string;
 };
 
 export const plans: Plan[] = [
-  { key: "starter", label: "Starter", price: "$49", highlight: false, features: ["1 restaurant", "50 menu items", "QR ordering", "Basic analytics", "Email support"], cta: "Start Free Trial" },
-  { key: "growth", label: "Growth", price: "$99", highlight: true, features: ["Up to 5 restaurants", "Unlimited menu items", "AI Menu Builder", "WebAR previews", "Staff portals", "Advanced analytics", "Priority support"], cta: "Start Free Trial" },
-  { key: "enterprise", label: "Enterprise", price: "Custom", highlight: false, features: ["Unlimited restaurants", "All Growth features", "White-label option", "API access", "Dedicated account manager", "SLA guarantee"], cta: "Contact Sales" },
+  { key: "dish", label: "Per dish", price: "5 free", note: "Then a one-time price for each dish", highlight: false, features: ["Your dish made into a 3D model", "Guests place it on their table in AR", "Shown on your QR menu", "No monthly fee"], cta: "Get 5 dishes free" },
+  { key: "restaurant", label: "Per restaurant", price: "One-time", note: "One payment for the whole restaurant", highlight: true, features: ["Digital menu with photos and 3D", "QR codes for your tables", "Tables, orders and kitchen board", "Bills and sales analytics", "No monthly fee"], cta: "Get a quote" },
+  { key: "product", label: "Per product", price: "One-time", note: "Restaurant Management System, AI Menu Builder, or both", highlight: false, features: ["Pay only for the product you use", "Add the other one later", "No monthly fee"], cta: "Get a quote" },
 ];
 
 export type Product = {
@@ -121,7 +125,7 @@ export const products: Product[] = [
     icon: Crown,
     name: "Restaurant Management System",
     tag: "RMS",
-    price: "$99",
+    price: "One-time",
     desc: "End-to-end operations — QR ordering, payments, kitchen display, table management and staff portals.",
     list: ["QR ordering for dine-in & takeaway", "Reception & table management", "Kitchen display system", "Integrated payments", "Manager, reception & kitchen portals", "Full revenue & order analytics"],
     cta: "Start with RMS",
@@ -131,7 +135,7 @@ export const products: Product[] = [
     icon: Wand2,
     name: "AI Menu Builder",
     tag: "AIB",
-    price: "$49",
+    price: "One-time",
     desc: "A stunning digital menu built by AI, with QR codes, WebAR previews and a public menu page. No ordering system required.",
     list: ["AI descriptions & pricing", "WebAR 3D previews per dish", "QR code generator & manager", "Public menu with custom URL", "Menu & QR-scan analytics", "Combine with RMS anytime"],
     cta: "Start with AI Builder",

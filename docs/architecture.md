@@ -146,6 +146,8 @@ Zod schemas, types and constants used by the web app. The Go API repeats the fie
   guest ordering, orders, kitchen board, bills and payment records, diner visits and favourites,
   analytics.
 - API built: everything above (endpoints are listed in the `Hola-Plate-API` README).
-- Not built: plans, staff invites, dish photos and 3D models, AI menu generation, online payment,
+- 3D dish models are generated from a photo (Tripo) and stored in Postgres, not yet object storage.
+  The uploaded photo is the dish picture on the public menu.
+- Not built: plans, staff invites, separate dish photo uploads, AI menu generation, online payment,
   email delivery.
 - `tsconfig` has `strict: false`; the landing components use relative imports.

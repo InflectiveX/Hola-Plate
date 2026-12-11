@@ -13,7 +13,9 @@ const dish = (name: string, dietaryTags: string[]) => ({
   calories: null,
   prepMinutes: null,
   allergens: [],
-  dietaryTags
+  dietaryTags,
+  modelUrl: null,
+  photoUrl: null
 })
 
 const sections = [

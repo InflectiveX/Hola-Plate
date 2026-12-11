@@ -197,7 +197,7 @@ export function HeroSection({ onPortal, play = true }: Readonly<Props>) {
               The restaurant OS for those who want more than just a menu.
             </p>
             <PillButton variant="ink" onClick={() => onPortal("auth")} icon={<ArrowRight size={16} />}>
-              Start free trial
+              Get 5 dishes free
             </PillButton>
           </div>
           <div className="md:-mt-16">

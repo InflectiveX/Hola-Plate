@@ -50,7 +50,9 @@ export const publicDishSchema = z.object({
   calories: z.number().nullable(),
   prepMinutes: z.number().nullable(),
   allergens: z.array(z.string()),
-  dietaryTags: z.array(z.string())
+  dietaryTags: z.array(z.string()),
+  modelUrl: z.string().nullable(),
+  photoUrl: z.string().nullable()
 })
 
 export const publicMenuSchema = z.object({

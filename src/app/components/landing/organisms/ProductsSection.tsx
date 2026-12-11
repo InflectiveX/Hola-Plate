@@ -16,7 +16,7 @@ export function ProductsSection({ onPortal }: Readonly<Props>) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 20%"] });
   const lineA = useMotionRange(scrollYProgress, [0, 1], [-320, 0]);
   const lineB = useMotionRange(scrollYProgress, [0, 1], [320, 0]);
-  const big = "clamp(3.5rem, 11vw, 9.5rem)";
+  const big = "clamp(2.75rem, 13vw, 9.5rem)";
 
   return (
     <section id="for-restaurants" ref={ref} className="relative overflow-hidden bg-white px-6 pb-28 pt-24">

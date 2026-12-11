@@ -21,7 +21,9 @@ async function send(path: string, options: RequestOptions) {
   const { method = 'GET', body, isPublic } = options
   const headers = new Headers(options.headers)
   const token = tokenStore.get()
-  if (body !== undefined) headers.set('Content-Type', 'application/json')
+  // A Blob (a photo) goes as it is, with its own type. Everything else is JSON.
+  const isFile = body instanceof Blob
+  if (body !== undefined) headers.set('Content-Type', isFile ? body.type : 'application/json')
   if (token && !isPublic) headers.set('Authorization', `Bearer ${token}`)
 
   try {
@@ -29,7 +31,8 @@ async function send(path: string, options: RequestOptions) {
       method,
       headers,
       credentials: 'include',
-      body: body === undefined ? undefined : JSON.stringify(body)
+      // JSON.stringify(undefined) is undefined, so a request without a body stays without one.
+      body: body instanceof Blob ? body : JSON.stringify(body)
     })
   } catch {
     throw new ApiError(0, OFFLINE_MESSAGE)

@@ -7,6 +7,7 @@ import type { MenuItemDto } from '@hola/shared'
 import { ActionButton } from '@/components/atoms'
 import { MENU_ITEM_COLUMNS, MenuItemCard } from '@/components/molecules/menu'
 import { CategoryDialog } from '@/components/organisms/menu/CategoryDialog'
+import { DishModelDialog } from '@/components/organisms/menu/DishModelDialog'
 import { MenuItemFormDialog } from '@/components/organisms/menu/MenuItemFormDialog'
 import {
   CardGrid,
@@ -42,11 +43,13 @@ export function MenuItemListContainer() {
   // null: closed. 'new': adding. A dish: editing it.
   const [editing, setEditing] = useState<MenuItemDto | 'new' | null>(null)
   const [isManagingCategories, setIsManagingCategories] = useState(false)
+  const [modelling, setModelling] = useState<MenuItemDto | null>(null)
   const rows = data?.items ?? []
 
   const getRowActions = (item: MenuItemDto) =>
     getItemActions(item, access, {
       onEdit: setEditing,
+      onModel: setModelling,
       onStatus: (target, status) => setStatus.mutate({ id: target.id, status }),
       onAvailability: (target, isAvailable) =>
         setAvailability.mutate({ id: target.id, isAvailable })
@@ -138,6 +141,7 @@ export function MenuItemListContainer() {
           onClose={() => setEditing(null)}
         />
       )}
+      {modelling && <DishModelDialog item={modelling} onClose={() => setModelling(null)} />}
       {isManagingCategories && (
         <CategoryDialog categories={categories} onClose={() => setIsManagingCategories(false)} />
       )}

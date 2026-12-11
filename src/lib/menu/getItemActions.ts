@@ -5,6 +5,7 @@ import type { RowAction } from '@/types/table'
 
 interface ItemHandlers {
   onEdit: (item: MenuItemDto) => void
+  onModel: (item: MenuItemDto) => void
   onStatus: (item: MenuItemDto, status: MenuItemStatus) => void
   onAvailability: (item: MenuItemDto, isAvailable: boolean) => void
 }
@@ -34,6 +35,9 @@ export function getItemActions(
 
   if (access?.canWrite) {
     actions.push({ label: 'Edit', onSelect: () => handlers.onEdit(item) })
+  }
+  if (access?.canUploadModel && item.status !== ARCHIVED) {
+    actions.push({ label: '3D model', onSelect: () => handlers.onModel(item) })
   }
   if (access?.canToggleAvailability && item.status !== ARCHIVED) {
     actions.push({

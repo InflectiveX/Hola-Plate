@@ -160,7 +160,7 @@ function StaffVisual() {
   const chips = [
     { icon: ConciergeBell, role: "Reception", note: "4 tables waiting", rot: -4, x: -24 },
     { icon: ChefHat, role: "Kitchen", note: "2 orders cooking", rot: 3, x: 18 },
-    { icon: LineChart, role: "Manager", note: "Revenue $3.2k today", rot: -2, x: -8 },
+    { icon: LineChart, role: "Manager", note: "Revenue LKR 96k today", rot: -2, x: -8 },
   ];
   return (
     <div className="flex flex-col gap-3">
@@ -195,7 +195,7 @@ function AnalyticsVisual() {
         <div>
           <div className="text-[10px] uppercase tracking-widest text-white/60">Revenue</div>
           <div className="text-4xl leading-none" style={{ fontFamily: DISPLAY }}>
-            $18.4k
+            LKR 5.5M
           </div>
         </div>
         <div className="rounded-full bg-white px-2.5 py-1 text-xs font-bold" style={{ color: RED }}>

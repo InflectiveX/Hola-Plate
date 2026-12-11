@@ -13,15 +13,15 @@ export function ProductCard({ icon: Icon, name, tag, price, desc, list, cta, dar
       className={`flex h-full flex-col rounded-[2rem] p-8 transition-transform duration-500 hover:-translate-y-2 ${dark ? "text-white" : "border border-stone-200 text-stone-900"}`}
       style={{ background: dark ? INK : BONE }}
     >
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: dark ? "rgba(220,38,38,0.15)" : "rgba(185,28,28,0.08)" }}>
           <Icon size={26} style={{ color: accent }} />
         </div>
         <div className="text-right">
-          <div className="text-4xl leading-none" style={{ fontFamily: DISPLAY }}>
+          <div className="whitespace-nowrap text-3xl leading-none sm:text-4xl" style={{ fontFamily: DISPLAY }}>
             {price}
           </div>
-          <div className="text-xs opacity-50">/month</div>
+          <div className="text-xs opacity-50">price on request</div>
         </div>
       </div>
       <div className="mt-6 text-[11px] font-semibold uppercase tracking-[0.25em]" style={{ color: accent }}>
@@ -44,7 +44,7 @@ export function ProductCard({ icon: Icon, name, tag, price, desc, list, cta, dar
         className="mt-8 flex items-center justify-between rounded-full px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
         style={{ background: dark ? RED : INK }}
       >
-        {cta} — free 14 days <ArrowUpRight size={18} />
+        {cta} <ArrowUpRight size={18} />
       </button>
     </div>
   );

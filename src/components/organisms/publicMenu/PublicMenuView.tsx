@@ -1,12 +1,14 @@
-import { type CSSProperties, useState } from 'react'
+import { Box } from 'lucide-react'
+import type { CSSProperties } from 'react'
 
 import { DIETARY_TAGS, FIELD_LIMITS, type PublicMenuDto } from '@hola/shared'
 
+import { HoloPlateLogo } from '@/app/components/landing/atoms/HoloPlateLogo'
 import { cn } from '@/app/components/ui/utils'
-import { DishTile, MenuHero } from '@/components/molecules/publicMenu'
+import { DishTile, FilterChip, MenuHero } from '@/components/molecules/publicMenu'
 import { SearchField } from '@/components/shared'
 import { MENU_FONT_INFO, MENU_LAYOUT_INFO } from '@/lib/constants/publicMenu'
-import { filterSections } from '@/lib/publicMenu/filterSections'
+import { useMenuFilterState } from '@/lib/publicMenu/useMenuFilterState'
 
 interface PublicMenuViewProps {
   menu: PublicMenuDto
@@ -16,19 +18,16 @@ interface PublicMenuViewProps {
 /** The menu a diner sees. Also used for the owner's preview. */
 export function PublicMenuView({ menu, onOpenDish }: PublicMenuViewProps) {
   const { settings } = menu
-  const [search, setSearch] = useState('')
-  const [tags, setTags] = useState<string[]>([])
-  const sections = filterSections(menu.sections, search, tags)
+  const filters = useMenuFilterState(menu.sections)
+  const dishes = menu.sections.flatMap(section => section.items)
+  const featured = dishes.find(dish => dish.modelUrl && dish.photoUrl && dish.isAvailable)
+  const usedTags = DIETARY_TAGS.filter(tag => dishes.some(dish => dish.dietaryTags.includes(tag)))
   const brand = { '--brand': settings.brandColor } as CSSProperties
 
-  const toggleTag = (tag: string) =>
-    setTags(current =>
-      current.includes(tag) ? current.filter(item => item !== tag) : [...current, tag]
-    )
-
   return (
-    <div style={brand} className='min-h-full bg-stone-50 font-app text-stone-900'>
-      <MenuHero menu={menu} />
+    // @container: the layout follows the space given, so the owner's narrow preview stays tidy.
+    <div style={brand} className='@container min-h-full bg-stone-50 font-app text-stone-900'>
+      <MenuHero menu={menu} featured={featured} onOpen={onOpenDish} />
       {!menu.isAvailable && (
         <p className='px-6 py-16 text-center text-stone-600'>
           This menu is temporarily unavailable.
@@ -38,52 +37,85 @@ export function PublicMenuView({ menu, onOpenDish }: PublicMenuViewProps) {
         <p className='px-6 py-16 text-center text-stone-600'>Menu coming soon.</p>
       )}
       {menu.sections.length > 0 && (
-        <div className='mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6'>
-          <div className='flex flex-col gap-3'>
-            <label htmlFor='menu-search' className='sr-only'>
-              Search dishes
-            </label>
-            <SearchField
-              id='menu-search'
-              value={search}
-              placeholder='Search dishes'
-              maxLength={FIELD_LIMITS.NAME}
-              onSearch={setSearch}
-            />
-            <div role='group' aria-label='Dietary filters' className='flex flex-wrap gap-2'>
-              {DIETARY_TAGS.map(tag => (
-                <button
-                  key={tag}
-                  type='button'
-                  aria-pressed={tags.includes(tag)}
-                  onClick={() => toggleTag(tag)}
-                  className={cn(
-                    'cursor-pointer rounded-full border px-3.5 py-1.5 text-sm! outline-none focus-visible:ring-4 focus-visible:ring-(--brand)/40',
-                    tags.includes(tag)
-                      ? 'border-(--brand) bg-(--brand) text-white'
-                      : 'border-stone-300 bg-white'
-                  )}>
-                  {tag}
-                </button>
-              ))}
+        <>
+          <div className='sticky top-0 z-10 border-b border-stone-200 bg-white/95 backdrop-blur'>
+            <div className='mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 @4xl:flex-row @4xl:items-center'>
+              <div className='@4xl:w-72 @4xl:shrink-0'>
+                <label htmlFor='menu-search' className='sr-only'>
+                  Search dishes
+                </label>
+                <SearchField
+                  id='menu-search'
+                  value={filters.search}
+                  placeholder='Search dishes'
+                  maxLength={FIELD_LIMITS.NAME}
+                  onSearch={filters.setSearch}
+                />
+              </div>
+              <div
+                role='group'
+                aria-label='Menu filters'
+                className='-mx-4 flex gap-2 overflow-x-auto px-4 py-1'>
+                <FilterChip
+                  isActive={!filters.sectionName}
+                  onClick={() => filters.setSectionName('')}>
+                  All
+                </FilterChip>
+                {menu.sections.map(section => (
+                  <FilterChip
+                    key={section.name}
+                    isActive={filters.sectionName === section.name}
+                    onClick={() => filters.setSectionName(section.name)}>
+                    {section.name}
+                  </FilterChip>
+                ))}
+                {dishes.some(dish => dish.modelUrl) && (
+                  <FilterChip
+                    isActive={filters.isArOnly}
+                    onClick={() => filters.setArOnly(!filters.isArOnly)}>
+                    <Box aria-hidden='true' className='size-4' />
+                    3D & AR
+                  </FilterChip>
+                )}
+                {usedTags.map(tag => (
+                  <FilterChip
+                    key={tag}
+                    isActive={filters.tags.includes(tag)}
+                    onClick={() => filters.toggleTag(tag)}>
+                    {tag}
+                  </FilterChip>
+                ))}
+              </div>
             </div>
           </div>
-          {sections.length === 0 && (
-            <p className='py-10 text-center text-stone-600'>No dishes match.</p>
-          )}
-          {sections.map(section => (
-            <section key={section.name} className='flex flex-col gap-3'>
-              <h2 className={cn('text-2xl!', MENU_FONT_INFO[settings.font].heading)}>
-                {section.name}
-              </h2>
-              <ul className={MENU_LAYOUT_INFO[settings.layout].list}>
-                {section.items.map(dish => (
-                  <DishTile key={dish.slug} dish={dish} settings={settings} onOpen={onOpenDish} />
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+          <div className='mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6'>
+            {filters.visible.length === 0 && (
+              <p className='py-10 text-center text-stone-600'>No dishes match.</p>
+            )}
+            {filters.visible.map(section => (
+              <section key={section.name} className='flex flex-col gap-4'>
+                <h2
+                  className={cn(
+                    'flex items-baseline gap-2 text-2xl!',
+                    MENU_FONT_INFO[settings.font].heading
+                  )}>
+                  {section.name}
+                  <span className='font-app text-sm font-normal text-stone-500'>
+                    {section.items.length}
+                  </span>
+                </h2>
+                <ul className={MENU_LAYOUT_INFO[settings.layout].list}>
+                  {section.items.map(dish => (
+                    <DishTile key={dish.slug} dish={dish} settings={settings} onOpen={onOpenDish} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+            <footer className='flex items-center justify-center gap-2 pt-4 text-xs text-stone-500'>
+              Powered by <HoloPlateLogo size={28} />
+            </footer>
+          </div>
+        </>
       )}
     </div>
   )
