@@ -1,6 +1,6 @@
 import React from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Building2, ChefHat, ConciergeBell, LineChart, Sparkles, Store } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import type { FeatureVisualId } from "../data";
 import { DISPLAY, INK, RED } from "../tokens";
 
@@ -107,84 +107,6 @@ function ArVisual() {
   );
 }
 
-// ── Multi-restaurant: hub with pulsing locations ────────────────────────────
-function MultiVisual() {
-  const loop = useLoop();
-  const nodes = [
-    { x: 30, y: 40 },
-    { x: 190, y: 30 },
-    { x: 40, y: 170 },
-    { x: 200, y: 160 },
-  ];
-  const hub = { x: 115, y: 100 };
-  return (
-    <div className="relative h-[210px] w-[240px]">
-      <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.5) 1px, transparent 1px)", backgroundSize: "14px 14px" }} />
-      <svg className="absolute inset-0" width="240" height="210" aria-hidden>
-        {nodes.map((n, i) => (
-          <motion.line
-            key={i}
-            x1={hub.x}
-            y1={hub.y}
-            x2={n.x}
-            y2={n.y}
-            stroke={RED}
-            strokeWidth="2"
-            strokeDasharray="5 6"
-            {...loop({ strokeDashoffset: [0, -22] }, { duration: 1.2, ease: "linear" })}
-          />
-        ))}
-      </svg>
-      {nodes.map((n, i) => (
-        <div key={i} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: n.x, top: n.y }}>
-          <motion.div
-            className="absolute inset-0 rounded-full"
-            style={{ background: RED }}
-            {...loop({ scale: [1, 2.2], opacity: [0.5, 0] }, { duration: 2, delay: i * 0.4, ease: "easeOut" })}
-          />
-          <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-lg">
-            <Store size={16} style={{ color: RED }} />
-          </div>
-        </div>
-      ))}
-      <div className="absolute flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl text-white shadow-xl" style={{ left: hub.x, top: hub.y, background: RED }}>
-        <Building2 size={24} />
-      </div>
-    </div>
-  );
-}
-
-// ── Staff portals: floating role chips ──────────────────────────────────────
-function StaffVisual() {
-  const loop = useLoop();
-  const chips = [
-    { icon: ConciergeBell, role: "Reception", note: "4 tables waiting", rot: -4, x: -24 },
-    { icon: ChefHat, role: "Kitchen", note: "2 orders cooking", rot: 3, x: 18 },
-    { icon: LineChart, role: "Manager", note: "Revenue LKR 96k today", rot: -2, x: -8 },
-  ];
-  return (
-    <div className="flex flex-col gap-3">
-      {chips.map(({ icon: Icon, role, note, rot, x }, i) => (
-        <motion.div
-          key={role}
-          className="flex w-60 items-center gap-3 rounded-2xl bg-white p-3 shadow-xl"
-          style={{ rotate: rot, x }}
-          {...loop({ y: [0, -8, 0] }, { duration: 3, delay: i * 0.5, ease: "easeInOut" })}
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl text-white" style={{ background: i === 1 ? RED : INK }}>
-            <Icon size={18} />
-          </div>
-          <div>
-            <div className="text-sm font-bold text-stone-900">{role}</div>
-            <div className="text-xs text-stone-500">{note}</div>
-          </div>
-          <span className="ml-auto h-2 w-2 rounded-full bg-emerald-500" />
-        </motion.div>
-      ))}
-    </div>
-  );
-}
-
 // ── Analytics: bars that grow, plus a headline metric ───────────────────────
 function AnalyticsVisual() {
   const loop = useLoop();
@@ -193,9 +115,9 @@ function AnalyticsVisual() {
     <div className="w-60">
       <div className="mb-3 flex items-end justify-between text-white">
         <div>
-          <div className="text-[10px] uppercase tracking-widest text-white/60">Revenue</div>
+          <div className="text-[10px] uppercase tracking-widest text-white/60">QR scans</div>
           <div className="text-4xl leading-none" style={{ fontFamily: DISPLAY }}>
-            LKR 5.5M
+            4,280
           </div>
         </div>
         <div className="rounded-full bg-white px-2.5 py-1 text-xs font-bold" style={{ color: RED }}>
@@ -220,8 +142,6 @@ const visuals: Record<FeatureVisualId, () => React.ReactElement> = {
   "ai-menu": AiMenuVisual,
   qr: QrVisual,
   ar: ArVisual,
-  multi: MultiVisual,
-  staff: StaffVisual,
   analytics: AnalyticsVisual,
 };
 

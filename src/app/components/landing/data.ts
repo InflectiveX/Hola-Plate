@@ -1,12 +1,9 @@
 import {
   BarChart2,
-  Boxes,
-  Building2,
   Camera,
   Crown,
   QrCode,
   UserCheck,
-  Users,
   Wand2,
   Zap,
   type LucideIcon,
@@ -44,18 +41,16 @@ export const modelCredits: { work: string; author: string; url: string; license:
 
 export type Feature = { icon: LucideIcon; label: string; desc: string };
 
-export type FeatureVisualId = "ai-menu" | "qr" | "ar" | "multi" | "staff" | "analytics";
+export type FeatureVisualId = "ai-menu" | "qr" | "ar" | "analytics";
 export type FeatureTone = "red" | "bone" | "photo" | "ink" | "amber";
 
 export type GalleryFeature = Feature & { id: FeatureVisualId; tone: FeatureTone };
 
 export const features: GalleryFeature[] = [
   { id: "ai-menu", tone: "red", icon: Wand2, label: "AI Menu Builder", desc: "Generate complete menus — descriptions, pricing and imagery — in minutes." },
-  { id: "qr", tone: "bone", icon: QrCode, label: "QR Instant Ordering", desc: "Scan, browse, order, pay. No app download, no waiting for a server." },
+  { id: "qr", tone: "bone", icon: QrCode, label: "QR Menu", desc: "Scan and browse. No app download, no printed menus." },
   { id: "ar", tone: "photo", icon: Camera, label: "WebAR Food Preview", desc: "Guests see a life-size 3D dish on their table before they order it." },
-  { id: "multi", tone: "ink", icon: Building2, label: "Multi-Restaurant", desc: "Run every location from one owner dashboard with unified reporting." },
-  { id: "staff", tone: "amber", icon: Users, label: "Staff Portals", desc: "Reception, kitchen and manager portals built in from day one." },
-  { id: "analytics", tone: "red", icon: BarChart2, label: "Real-time Analytics", desc: "Revenue, orders and QR-scan insights, live as service happens." },
+  { id: "analytics", tone: "amber", icon: BarChart2, label: "Menu Analytics", desc: "See QR scans and which dishes guests like most." },
 ];
 
 export const arCardPhoto =
@@ -63,10 +58,9 @@ export const arCardPhoto =
 
 export const steps: Feature[] = [
   { icon: UserCheck, label: "Register", desc: "Create your restaurant account in 60 seconds." },
-  { icon: Boxes, label: "Choose product", desc: "RMS for full operations, or AI Builder for digital menus." },
   { icon: Wand2, label: "Build menu", desc: "AI writes descriptions, suggests pricing and adds imagery." },
   { icon: QrCode, label: "Generate QR", desc: "Codes for tables, single items and your public menu." },
-  { icon: Zap, label: "Go live", desc: "Share the menu or start accepting orders instantly." },
+  { icon: Zap, label: "Go live", desc: "Share your menu with guests instantly." },
 ];
 
 export const restaurantTypes = [
@@ -87,7 +81,7 @@ export const faqs = [
   { q: "Do customers need to download an app?", a: "No. Customers simply scan your QR code with their smartphone camera. The menu opens instantly in their browser — no app download required." },
   { q: "How does WebAR food preview work?", a: "Dishes with AR enabled show a '3D Preview' button. Customers tap it and point their phone at any surface to see a life-size 3D render of the dish in their environment." },
   { q: "Can I manage multiple restaurants?", a: "Yes. Each restaurant is paid for once, with no monthly fee, and we give one quote for a group of restaurants." },
-  { q: "Is there a monthly fee?", a: "No. You pay once, per dish, per restaurant or per product, and your first 5 dishes in 3D are free." },
+  { q: "Is there a monthly fee?", a: "No. You pay once, per dish or per restaurant, and your first 5 dishes in 3D are free." },
   { q: "How long does setup take?", a: "Most restaurants are live within 2 hours. Sign up, create your restaurant, run the AI Menu Builder, generate QR codes, and you're ready to serve." },
 ];
 
@@ -105,8 +99,7 @@ export type Plan = {
 
 export const plans: Plan[] = [
   { key: "dish", label: "Per dish", price: "5 free", note: "Then a one-time price for each dish", highlight: false, features: ["Your dish made into a 3D model", "Guests place it on their table in AR", "Shown on your QR menu", "No monthly fee"], cta: "Get 5 dishes free" },
-  { key: "restaurant", label: "Per restaurant", price: "One-time", note: "One payment for the whole restaurant", highlight: true, features: ["Digital menu with photos and 3D", "QR codes for your tables", "Tables, orders and kitchen board", "Bills and sales analytics", "No monthly fee"], cta: "Get a quote" },
-  { key: "product", label: "Per product", price: "One-time", note: "Restaurant Management System, AI Menu Builder, or both", highlight: false, features: ["Pay only for the product you use", "Add the other one later", "No monthly fee"], cta: "Get a quote" },
+  { key: "restaurant", label: "Per restaurant", price: "One-time", note: "One payment for the whole restaurant", highlight: true, features: ["Digital menu with photos and 3D", "QR codes for your tables", "Public menu page", "Menu and QR-scan analytics", "No monthly fee"], cta: "Get a quote" },
 ];
 
 export type Product = {
@@ -118,28 +111,31 @@ export type Product = {
   list: string[];
   cta: string;
   dark: boolean;
+  /** Not on sale yet: no price, button disabled. */
+  soon?: boolean;
 };
 
 export const products: Product[] = [
-  {
-    icon: Crown,
-    name: "Restaurant Management System",
-    tag: "RMS",
-    price: "One-time",
-    desc: "End-to-end operations — QR ordering, payments, kitchen display, table management and staff portals.",
-    list: ["QR ordering for dine-in & takeaway", "Reception & table management", "Kitchen display system", "Integrated payments", "Manager, reception & kitchen portals", "Full revenue & order analytics"],
-    cta: "Start with RMS",
-    dark: true,
-  },
   {
     icon: Wand2,
     name: "AI Menu Builder",
     tag: "AIB",
     price: "One-time",
-    desc: "A stunning digital menu built by AI, with QR codes, WebAR previews and a public menu page. No ordering system required.",
-    list: ["AI descriptions & pricing", "WebAR 3D previews per dish", "QR code generator & manager", "Public menu with custom URL", "Menu & QR-scan analytics", "Combine with RMS anytime"],
+    desc: "A stunning digital menu built by AI, with QR codes, WebAR previews and a public menu page.",
+    list: ["AI descriptions & pricing", "WebAR 3D previews per dish", "QR code generator & manager", "Public menu with custom URL", "Menu & QR-scan analytics", "No ordering system needed"],
     cta: "Start with AI Builder",
+    dark: true,
+  },
+  {
+    icon: Crown,
+    name: "Restaurant Management System",
+    tag: "RMS",
+    price: "Soon",
+    desc: "End-to-end operations — QR ordering, payments, kitchen display, table management and staff portals.",
+    list: ["QR ordering for dine-in & takeaway", "Reception & table management", "Kitchen display system", "Integrated payments", "Manager, reception & kitchen portals", "Full revenue & order analytics"],
+    cta: "Coming soon",
     dark: false,
+    soon: true,
   },
 ];
 
@@ -156,12 +152,6 @@ export const dishPhotos = [
   { src: "https://images.unsplash.com/photo-1600891964092-4316c288032e?w=500&h=620&fit=crop&auto=format", alt: "Steak dinner" },
 ];
 
-export const footerLinks = [
-  { title: "Product", links: ["Features", "Pricing", "AI Builder", "QR Manager", "Analytics"] },
-  { title: "Company", links: ["About", "Blog", "Careers", "Press"] },
-  { title: "Legal", links: ["Privacy", "Terms", "GDPR"] },
-];
-
 /** In-page sections; ids are set on the matching organisms. */
 export const navLinks = [
   { label: "Features", href: "#features" },
@@ -169,9 +159,3 @@ export const navLinks = [
   { label: "Pricing", href: "#pricing" },
   { label: "For Restaurants", href: "#for-restaurants" },
 ];
-
-export const sectionHrefByLabel: Record<string, string> = {
-  Features: "#features",
-  Pricing: "#pricing",
-  "AI Builder": "#for-restaurants",
-};

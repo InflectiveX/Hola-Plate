@@ -69,7 +69,7 @@ export function HeroSection({ onPortal, play = true }: Readonly<Props>) {
             className="pointer-events-none absolute left-0 top-[4%] z-0 text-white"
           >
             TASTE
-            <span className="sr-only"> it in 3D — the AI-powered restaurant platform</span>
+            <span className="sr-only"> it in 3D — the AI menu builder for restaurants</span>
           </motion.h1>
           <motion.div
             style={{ ...giant, x: rightX, opacity: fade }}
@@ -194,9 +194,9 @@ export function HeroSection({ onPortal, play = true }: Readonly<Props>) {
               </span>
             </div>
             <p className="max-w-xs text-lg font-medium leading-snug text-stone-800">
-              The restaurant OS for those who want more than just a menu.
+              The AI menu builder for restaurants that want more than a PDF.
             </p>
-            <PillButton variant="ink" onClick={() => onPortal("auth")} icon={<ArrowRight size={16} />}>
+            <PillButton variant="ink" onClick={() => onPortal("contact")} icon={<ArrowRight size={16} />}>
               Get 5 dishes free
             </PillButton>
           </div>

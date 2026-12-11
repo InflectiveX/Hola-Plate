@@ -4,13 +4,13 @@ import { DISPLAY, INK, RED } from "../tokens";
 
 type Props = { onPreview: () => void };
 
-/** Molecule: ticket-style table order card (cinema "booking" card). */
+/** Molecule: ticket-style table menu card (cinema "booking" card). */
 export function OrderTicket({ onPreview }: Readonly<Props>) {
   const cells = [
-    ["Guests", "4"],
-    ["Time", "7:30 PM"],
-    ["Kitchen", "Ready"],
-    ["Total", "LKR 8,650"],
+    ["Dishes", "24"],
+    ["In 3D", "5"],
+    ["App", "Not needed"],
+    ["Price", "LKR 2,450"],
   ];
   return (
     <div className="relative w-[300px]">

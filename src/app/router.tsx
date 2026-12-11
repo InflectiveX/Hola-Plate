@@ -28,6 +28,7 @@ function lazyPage(path: string, load: () => Promise<{ default: ComponentType }>)
 
 export const router = createBrowserRouter([
   { path: ROUTES.HOME, element: <LandingRoute />, errorElement: <PageErrorState /> },
+  lazyPage(ROUTES.CONTACT, () => import('@/pages/contact/ContactPage')),
   lazyPage(ROUTES.PORTALS, () => import('@/pages/auth/PortalSelectPage')),
   lazyPage(ROUTES.CUSTOMER_LOGIN, () => import('@/pages/auth/CustomerLoginPage')),
   lazyPage(ROUTES.STAFF_LOGIN, () => import('@/pages/auth/StaffLoginPage')),

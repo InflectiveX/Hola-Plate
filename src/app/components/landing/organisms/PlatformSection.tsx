@@ -45,9 +45,9 @@ export function PlatformSection({ onPortal }: Readonly<Props>) {
         <Reveal className="mx-auto max-w-5xl text-center">
           <Kicker>The platform</Kicker>
           <DisplayHeading className="mt-5 text-stone-900">
-            One platform. Every table,
+            One menu. Every dish,
             <br />
-            every order, every location.
+            on every table, in 3D.
           </DisplayHeading>
           <div className="mt-6 flex items-center justify-center gap-3 text-stone-400" aria-hidden>
             <ArrowLeft size={22} strokeWidth={1.25} />

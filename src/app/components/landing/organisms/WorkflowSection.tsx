@@ -39,7 +39,7 @@ export function WorkflowSection({ onPortal }: Readonly<Props>) {
         </div>
 
         <Reveal className="mt-20 text-center">
-          <PillButton variant="red" className="px-8 py-4" onClick={() => onPortal("auth")} icon={<ArrowRight size={16} />}>
+          <PillButton variant="red" className="px-8 py-4" onClick={() => onPortal("contact")} icon={<ArrowRight size={16} />}>
             Get started free
           </PillButton>
         </Reveal>

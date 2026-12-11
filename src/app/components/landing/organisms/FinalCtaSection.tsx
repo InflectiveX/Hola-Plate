@@ -36,7 +36,7 @@ export function FinalCtaSection({ onPortal }: Readonly<Props>) {
       </motion.h2>
       <Reveal delay={0.3} className="mt-10">
         <p className="mx-auto max-w-md text-white/70">See your own dishes in 3D, on your own tables.</p>
-        <PillButton variant="white" className="mt-8 px-10 py-4 max-sm:whitespace-normal max-sm:px-6" onClick={() => onPortal("auth")} icon={<ArrowRight size={16} />}>
+        <PillButton variant="white" className="mt-8 px-10 py-4 max-sm:whitespace-normal max-sm:px-6" onClick={() => onPortal("contact")} icon={<ArrowRight size={16} />}>
           Get your first 5 dishes in 3D, free
         </PillButton>
         <p className="mt-4 text-xs text-white/50">Pay once · No monthly fees</p>

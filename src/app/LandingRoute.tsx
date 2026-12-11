@@ -12,7 +12,8 @@ const PORTAL_PATH: Record<Portal, string> = {
   aib: ROUTES.STAFF_LOGIN,
   rms: ROUTES.STAFF_LOGIN,
   customer: ROUTES.CUSTOMER_LOGIN,
-  admin: ROUTES.ADMIN_LOGIN
+  admin: ROUTES.ADMIN_LOGIN,
+  contact: ROUTES.CONTACT
 }
 
 export function LandingRoute() {

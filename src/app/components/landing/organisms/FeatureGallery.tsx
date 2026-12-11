@@ -30,7 +30,7 @@ export function FeatureGallery() {
   useMotionValueEvent(scrollYProgress, "change", (v) => setActive(Math.min(features.length, Math.floor(v * features.length) + 1)));
 
   return (
-    <section id="features" ref={ref} className="relative" style={{ height: `${features.length * 95 + 100}vh`, background: INK }}>
+    <section id="features" ref={ref} className="relative" style={{ height: `${features.length * 60 + 100}vh`, background: INK }}>
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
         <div className="mx-auto mb-10 flex w-full max-w-7xl items-end justify-between gap-6 px-6">
           <div>

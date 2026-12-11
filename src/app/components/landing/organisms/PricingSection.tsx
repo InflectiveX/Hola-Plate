@@ -19,13 +19,13 @@ export function PricingSection({ onPortal }: Readonly<Props>) {
             <Kicker light>Pricing</Kicker>
             <DisplayHeading className="mt-5 leading-[0.9] text-white">Pay once.</DisplayHeading>
           </div>
-          <p className="max-w-xs text-sm text-white/50">Your first 5 dishes in 3D are free. After that you pay once, per dish, per restaurant or per product. No monthly fees.</p>
+          <p className="max-w-xs text-sm text-white/50">Your first 5 dishes in 3D are free. After that you pay once, per dish or per restaurant. No monthly fees.</p>
         </Reveal>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-3">
+        <div className="mx-auto mt-14 grid max-w-3xl gap-5 md:grid-cols-2">
           {plans.map(({ key, ...plan }, i) => (
             <Reveal key={key} delay={i * 0.1} y={50}>
-              <PlanCard {...plan} onSelect={() => onPortal("auth")} />
+              <PlanCard {...plan} onSelect={() => onPortal("contact")} />
             </Reveal>
           ))}
         </div>

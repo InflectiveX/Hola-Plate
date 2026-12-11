@@ -1,4 +1,5 @@
 export * from '@hola/shared/validations/auth'
+export * from '@hola/shared/validations/contact'
 export * from '@hola/shared/validations/menu'
 export * from '@hola/shared/validations/ordering'
 export * from '@hola/shared/validations/publicMenu'

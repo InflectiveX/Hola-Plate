@@ -1,37 +1,31 @@
 import React from "react";
 import { HoloPlateLogo } from "../atoms/HoloPlateLogo";
-import { footerLinks, modelCredits, sectionHrefByLabel } from "../data";
+import { CONTACT_EMAIL } from "@/lib/constants/contact";
+import { modelCredits, navLinks } from "../data";
 import { handleSectionLink } from "../scrollToSection";
 import { DISPLAY, INK } from "../tokens";
 
-/** Organism: footer with link columns, oversized wordmark and asset credits. */
+/** Organism: footer with section links, contact email, oversized wordmark and asset credits. */
 export function LandingFooter() {
   return (
     <footer className="px-6 pb-10 pt-16" style={{ background: INK }}>
       <div className="mx-auto max-w-6xl">
-        <div className="mb-12 grid grid-cols-2 gap-10 lg:grid-cols-4">
-          <div className="col-span-2 sm:col-span-1">
-            <HoloPlateLogo tone="light" size={40} />
-            <p className="mt-3 text-sm leading-relaxed text-white/40">The AI-powered restaurant platform for the modern era.</p>
-          </div>
-          {footerLinks.map(({ title, links }) => (
-            <div key={title}>
-              <div className="mb-4 text-[11px] font-semibold uppercase tracking-[0.25em] text-white/60">{title}</div>
-              <ul className="space-y-2.5">
-                {links.map((l) => (
-                  <li key={l}>
-                    <a
-                      href={sectionHrefByLabel[l] ?? "#"}
-                      onClick={handleSectionLink}
-                      className="text-sm text-white/40 transition-colors hover:text-white/80"
-                    >
-                      {l}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="mb-12 flex flex-col items-center justify-between gap-6 sm:flex-row">
+          <HoloPlateLogo tone="light" size={40} />
+          <ul className="flex flex-wrap justify-center gap-6 text-sm text-white/50">
+            {navLinks.map(({ label, href }) => (
+              <li key={href}>
+                <a href={href} onClick={handleSectionLink} className="transition-colors hover:text-white/80">
+                  {label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="transition-colors hover:text-white/80">
+                {CONTACT_EMAIL}
+              </a>
+            </li>
+          </ul>
         </div>
 
         <div
@@ -43,8 +37,7 @@ export function LandingFooter() {
         </div>
 
         <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/30 sm:flex-row">
-          <div>© 2025 HoloPlate. All rights reserved.</div>
-          <div>Made with ❤️ for restaurants worldwide</div>
+          <div>© {new Date().getFullYear()} HoloPlate. All rights reserved.</div>
           <div>
             Powered by{" "}
             <a href="https://inflectivex.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-white/50 transition-colors hover:text-white/80">

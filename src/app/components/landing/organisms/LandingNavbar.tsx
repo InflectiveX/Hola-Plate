@@ -55,7 +55,7 @@ export function LandingNavbar({ onPortal }: Readonly<Props>) {
             Sign In
           </button>
           <button
-            onClick={() => onPortal("auth")}
+            onClick={() => onPortal("contact")}
             className="whitespace-nowrap rounded-xl px-3 py-2 text-xs font-bold text-white transition-all sm:px-4 sm:text-sm"
             style={{ background: `linear-gradient(135deg, ${AMBER}, #B45309)` }}
           >

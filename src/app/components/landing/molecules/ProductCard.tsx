@@ -6,7 +6,7 @@ import { BONE, DISPLAY, INK, RED, RED_SOFT } from "../tokens";
 type Props = Product & { onStart: () => void };
 
 /** Molecule: product (RMS / AI Builder) card in dark or light treatment. */
-export function ProductCard({ icon: Icon, name, tag, price, desc, list, cta, dark, onStart }: Readonly<Props>) {
+export function ProductCard({ icon: Icon, name, tag, price, desc, list, cta, dark, soon, onStart }: Readonly<Props>) {
   const accent = dark ? RED_SOFT : RED;
   return (
     <div
@@ -21,7 +21,7 @@ export function ProductCard({ icon: Icon, name, tag, price, desc, list, cta, dar
           <div className="whitespace-nowrap text-3xl leading-none sm:text-4xl" style={{ fontFamily: DISPLAY }}>
             {price}
           </div>
-          <div className="text-xs opacity-50">price on request</div>
+          {!soon && <div className="text-xs opacity-50">price on request</div>}
         </div>
       </div>
       <div className="mt-6 text-[11px] font-semibold uppercase tracking-[0.25em]" style={{ color: accent }}>
@@ -41,10 +41,11 @@ export function ProductCard({ icon: Icon, name, tag, price, desc, list, cta, dar
       </ul>
       <button
         onClick={onStart}
-        className="mt-8 flex items-center justify-between rounded-full px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
+        disabled={soon}
+        className="mt-8 flex items-center justify-between rounded-full px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         style={{ background: dark ? RED : INK }}
       >
-        {cta} <ArrowUpRight size={18} />
+        {cta} {!soon && <ArrowUpRight size={18} />}
       </button>
     </div>
   );
