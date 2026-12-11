@@ -54,6 +54,20 @@ export default defineConfig({
     alias: {
       // Alias @ to the src directory
       '@': path.resolve(__dirname, './src'),
+      // Shared Zod schemas and constants (packages/shared)
+      '@hola/shared': path.resolve(__dirname, './packages/shared/src'),
+    },
+  },
+
+  // The API lives in the Hola-Plate-API repository. Proxying keeps the refresh cookie same-origin.
+  server: {
+    // Lets a Cloudflare quick tunnel serve the site over https, which phone cameras require.
+    allowedHosts: ['.trycloudflare.com'],
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        rewrite: requestPath => requestPath.replace(/^\/api/, ''),
+      },
     },
   },
 

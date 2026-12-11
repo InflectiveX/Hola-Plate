@@ -24,11 +24,18 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@hola/shared": [
+        "./packages/shared/src"
+      ],
+      "@hola/shared/*": [
+        "./packages/shared/src/*"
       ]
     },
     "allowImportingTsExtensions": true
   },
   "include": [
-    "src"
+    "src",
+    "packages/shared/src"
   ]
 }

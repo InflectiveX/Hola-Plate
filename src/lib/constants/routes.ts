@@ -1,0 +1,23 @@
+export const ROUTES = {
+  HOME: '/',
+  PORTALS: '/login',
+  CUSTOMER_LOGIN: '/login/customer',
+  STAFF_LOGIN: '/login/staff',
+  ADMIN_LOGIN: '/login/admin',
+  REGISTER: '/register',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
+  ADMIN_REGISTRATIONS: '/admin/registrations',
+  DASHBOARD: '/dashboard',
+  PUBLIC_SETTINGS: '/dashboard/public-menu',
+  QR_CODES: '/dashboard/qr',
+  TABLES: '/dashboard/tables',
+  ORDERS: '/dashboard/orders',
+  KITCHEN: '/dashboard/kitchen',
+  ANALYTICS: '/dashboard/analytics',
+  TABLE_ORDER: '/menu/:slug/t/:token',
+  PUBLIC_MENU: '/menu/:slug',
+  PUBLIC_DISH: '/menu/:slug/items/:itemSlug',
+  MENU: '/dashboard/menu',
+  ACCOUNT: '/account'
+} as const

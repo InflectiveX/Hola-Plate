@@ -27,13 +27,13 @@ export type HeroDish = {
 export const heroBurger: HeroDish = {
   id: "burger",
   name: "Double Cheeseburger",
-  price: "$14",
+  price: "LKR 2,450",
   src: "/models/burger.glb",
   hideNodes: ["Cube.016"],
 };
 
 /** Shown with model-viewer if the burger cannot be loaded. */
-export const heroFallback: HeroDish = { id: "tart", name: "Yuzu Tart", price: "$11", src: "/Yuzu Tart.glb", orbit: "0deg 72deg 105%" };
+export const heroFallback: HeroDish = { id: "tart", name: "Yuzu Tart", price: "LKR 1,250", src: "/Yuzu Tart.glb", orbit: "0deg 72deg 105%" };
 
 /**
  * Credits for third-party 3D models shown on the page (rendered in the footer).
@@ -100,8 +100,8 @@ export type Plan = {
 };
 
 export const plans: Plan[] = [
-  { key: "starter", label: "Starter", price: "$49", highlight: false, features: ["1 restaurant", "50 menu items", "QR ordering", "Basic analytics", "Email support"], cta: "Start Free Trial" },
-  { key: "growth", label: "Growth", price: "$99", highlight: true, features: ["Up to 5 restaurants", "Unlimited menu items", "AI Menu Builder", "WebAR previews", "Staff portals", "Advanced analytics", "Priority support"], cta: "Start Free Trial" },
+  { key: "starter", label: "Starter", price: "LKR 14,900", highlight: false, features: ["1 restaurant", "50 menu items", "QR ordering", "Basic analytics", "Email support"], cta: "Start Free Trial" },
+  { key: "growth", label: "Growth", price: "LKR 29,900", highlight: true, features: ["Up to 5 restaurants", "Unlimited menu items", "AI Menu Builder", "WebAR previews", "Staff portals", "Advanced analytics", "Priority support"], cta: "Start Free Trial" },
   { key: "enterprise", label: "Enterprise", price: "Custom", highlight: false, features: ["Unlimited restaurants", "All Growth features", "White-label option", "API access", "Dedicated account manager", "SLA guarantee"], cta: "Contact Sales" },
 ];
 
@@ -121,7 +121,7 @@ export const products: Product[] = [
     icon: Crown,
     name: "Restaurant Management System",
     tag: "RMS",
-    price: "$99",
+    price: "LKR 29,900",
     desc: "End-to-end operations — QR ordering, payments, kitchen display, table management and staff portals.",
     list: ["QR ordering for dine-in & takeaway", "Reception & table management", "Kitchen display system", "Integrated payments", "Manager, reception & kitchen portals", "Full revenue & order analytics"],
     cta: "Start with RMS",
@@ -131,7 +131,7 @@ export const products: Product[] = [
     icon: Wand2,
     name: "AI Menu Builder",
     tag: "AIB",
-    price: "$49",
+    price: "LKR 14,900",
     desc: "A stunning digital menu built by AI, with QR codes, WebAR previews and a public menu page. No ordering system required.",
     list: ["AI descriptions & pricing", "WebAR 3D previews per dish", "QR code generator & manager", "Public menu with custom URL", "Menu & QR-scan analytics", "Combine with RMS anytime"],
     cta: "Start with AI Builder",

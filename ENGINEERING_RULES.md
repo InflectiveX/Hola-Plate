@@ -1,6 +1,6 @@
-# Engineering Rules (Frontend + Backend + Shared)
+# Engineering Rules (Web + Shared)
 
-Mandatory standards for Hola-Plate: Vite + React 18 + TanStack Query (`apps/web`), NestJS 11 + Prisma + PostgreSQL (`apps/api`), Zod (`packages/shared`). Rules marked **[ESLint]** are enforced by lint once the ESLint config is added; the rest are enforced in review.
+Mandatory standards for Hola-Plate: Vite + React 18 + TanStack Query (this repository), Zod (`packages/shared`). The Go API is the separate `Hola-Plate-API` repository with its own rules. Rules marked **[ESLint]** are enforced by lint once the ESLint config is added; the rest are enforced in review.
 
 If a change violates a rule, flag it and use the compliant approach.
 
@@ -15,13 +15,13 @@ If a change violates a rule, flag it and use the compliant approach.
 3. **No direct fetching in components, hooks or pages.** Only `lib/http/apiClient.ts` calls `fetch`; features go through `lib/http/client/<feature>.ts`.
 4. **Always TanStack Query on the client** (`useQuery` / `useMutation`), keys from `lib/http/queryKeys.ts`.
 5. **Validate everything with Zod**, schemas in `packages/shared/src/validations/`. Types come from `z.infer`.
-6. **Guard everything.** Every endpoint is behind the global auth guard; `@Public()` only for allowlisted routes; role/permission checks via `@Roles` / `@Can`.
-7. **Tenant isolation.** Every tenant-scoped query filters by `restaurantId` from the token.
+6. **UI guards are for the user experience.** The API makes the real permission check.
+7. **Never send `restaurantId` to choose a tenant.** The API reads it from the token.
 8. **No `any`**, **no relative imports** (`@/...` and `@hola/shared` only), **no business logic in components or controllers**.
 
 ---
 
-## Part 1: Frontend (`apps/web`)
+## Part 1: Frontend
 
 ### 1.1 Routing and data loading
 
@@ -53,18 +53,18 @@ src/components/
 
 ### 1.3 Where code lives
 
-| What                         | Where                                         |
-| ---------------------------- | --------------------------------------------- |
-| JSX and prop wiring only     | `src/components/**`, `src/pages/**`           |
-| Hooks and feature logic      | `src/lib/hooks/`, `src/lib/<feature>/`        |
-| The single `fetch` call      | `src/lib/http/apiClient.ts`                   |
-| Client fetchers              | `src/lib/http/client/<feature>.ts`            |
-| Socket client                | `src/lib/http/socket.ts`                      |
-| Query keys                   | `src/lib/http/queryKeys.ts` only              |
-| Zod schemas / API types      | `packages/shared` (`@hola/shared`)            |
-| Web-only view types          | `src/types/<feature>.ts`                      |
-| Constants                    | `src/lib/constants/<feature>.ts`              |
-| Env access                   | `src/lib/config/env.ts`                       |
+| What                     | Where                                  |
+| ------------------------ | -------------------------------------- |
+| JSX and prop wiring only | `src/components/**`, `src/pages/**`    |
+| Hooks and feature logic  | `src/lib/hooks/`, `src/lib/<feature>/` |
+| The single `fetch` call  | `src/lib/http/apiClient.ts`            |
+| Client fetchers          | `src/lib/http/client/<feature>.ts`     |
+| Socket client            | `src/lib/http/socket.ts`               |
+| Query keys               | `src/lib/http/queryKeys.ts` only       |
+| Zod schemas / API types  | `packages/shared` (`@hola/shared`)     |
+| Web-only view types      | `src/types/<feature>.ts`               |
+| Constants                | `src/lib/constants/<feature>.ts`       |
+| Env access               | `src/lib/config/env.ts`                |
 
 - Components contain no complex calculations or `useEffect` logic; extract a hook.
 - No magic strings/numbers; `as const` objects. Route paths in `lib/constants/routes.ts`; never build URLs inline.
@@ -120,15 +120,15 @@ src/components/
 
 ### 1.10 Naming
 
-| Thing             | Convention                             | Example                  |
-| ----------------- | -------------------------------------- | ------------------------ |
-| Components        | PascalCase                             | `KitchenOrderBoard`      |
-| Hooks             | `use` prefix                           | `useTableStatus`         |
-| Client fetchers   | `get` / `create` / `update` / `delete` | `updateOrderStatus`      |
-| Zod schemas       | `Schema` suffix                        | `createMenuItemSchema`   |
-| Query key objects | `Keys` suffix                          | `orderKeys`              |
-| Booleans          | `is` / `has` / `can` / `should`        | `hasArModel`             |
-| Event handlers    | `handle` prefix                        | `handleSendToKitchen`    |
+| Thing             | Convention                                       | Example                  |
+| ----------------- | ------------------------------------------------ | ------------------------ |
+| Components        | PascalCase                                       | `KitchenOrderBoard`      |
+| Hooks             | `use` prefix                                     | `useTableStatus`         |
+| Client fetchers   | `get` / `create` / `update` / `delete`           | `updateOrderStatus`      |
+| Zod schemas       | `Schema` suffix                                  | `createMenuItemSchema`   |
+| Query key objects | `Keys` suffix                                    | `orderKeys`              |
+| Booleans          | `is` / `has` / `can` / `should`                  | `hasArModel`             |
+| Event handlers    | `handle` prefix                                  | `handleSendToKitchen`    |
 | Abbreviations     | none beyond `id`, `url`, `api`, `qr`, `ar`, `ai` | not `rest`, `cat`, `qty` |
 
 ### 1.11 Formatting (Prettier)
@@ -137,94 +137,25 @@ src/components/
 
 ---
 
-## Part 2: Backend (`apps/api`)
+## Part 2: Backend
 
-### 2.1 Layers
-
-- **Controller** (`*.controller.ts`): decorators for route, guard metadata and validation; calls exactly one service method; returns a DTO. No business logic, no Prisma.
-- **Service** (`*.service.ts`): one use case per method; business rules; `runInTransaction` for multi-step writes; emits domain events; returns DTOs via the mapper. No HTTP concerns (no `HttpException`, no status codes, no `Request`).
-- **Repository** (`*.repository.ts`): the **only** class that injects `PrismaService`. Intent-named methods (`findPublishedItemsByRestaurant`). Takes `restaurantId` as the first argument for tenant data. Never leaks `Prisma.*` types outside.
-- **Mapper** (`*.mapper.ts`): Prisma record → DTO. Never return raw records.
-- **Gateway** (`*.gateway.ts`): socket edge only; authenticates the handshake, joins rooms, emits. No business logic.
-- Modules export only services. Another module never injects a foreign repository.
-- **Enforced by:** `no-restricted-imports` rules (`@prisma/client` and `PrismaService` only in `*.repository.ts` and `database/`). **[ESLint]**
-
-### 2.2 Validation
-
-- `ZodValidationPipe` with the shared schema on every `@Body()`, `@Query()` and `@Param()`.
-- Same limits as the client (Name/Title 50, Description 150).
-- Socket payloads are parsed with Zod in the gateway.
-- `env.ts` parses `process.env` with Zod at boot and fails fast. `process.env` is read nowhere else.
-
-### 2.3 DTO pattern (Zod)
-
-Every entity's schemas follow this hierarchy in `packages/shared/src/validations/<entity>.ts`:
-
-| Schema                     | Contents                                              | Used for                             |
-| -------------------------- | ----------------------------------------------------- | ------------------------------------ |
-| `lite<Name>Schema`         | Small subset. **Optional**, only when needed.         | Nested refs inside detailed DTOs     |
-| `base<Name>Schema`         | All scalar fields **except** `id` and FK ids          | Extended by every other schema       |
-| `<name>Schema`             | `base` + `id`                                         | List / filter responses              |
-| `flat<Name>Schema`         | `base` + FK ids (no `id`)                             | Create (POST) / update (PUT) bodies  |
-| `detailed<Name>Schema`     | `base` + `id` + nested `lite` schemas                 | Get-by-id responses                  |
-
-- `base` never contains `id` or FK ids. `flat` never contains the entity's own `id` (server assigns it).
-- `detailed` nests only `lite` schemas — never `detailed` (no deep nesting).
-- Partial updates use `flat<Name>Schema.partial()`.
-- Types: `export type MenuItemDto = z.infer<typeof menuItemSchema>`.
-
-```ts
-export const liteCategorySchema = z.object({ id: z.string().uuid(), name: z.string().max(50) })
-
-export const baseMenuItemSchema = z.object({
-  name: z.string().min(1).max(50),
-  description: z.string().max(150).optional(),
-  price: z.number().nonnegative(),
-  status: z.enum(MENU_ITEM_STATUSES),
-  hasArModel: z.boolean()
-})
-export const menuItemSchema = baseMenuItemSchema.extend({ id: z.string().uuid() })
-export const flatMenuItemSchema = baseMenuItemSchema.extend({ categoryId: z.string().uuid() })
-export const detailedMenuItemSchema = menuItemSchema.extend({ category: liteCategorySchema })
-```
-
-### 2.4 Errors
-
-- Services throw domain errors from `common/errors` (`NotFoundError`, `ConflictError`, `ForbiddenError`, `ValidationError`, `IntegrationError`).
-- `DomainExceptionFilter` maps them: 400, 401, 403, 404, 409, 422, 500. Unknown errors → 500 with a request id; details are logged, never returned.
-- Response shape: `{ statusCode, error, message, details?, requestId }`.
-
-### 2.5 Database
-
-- Prisma migrations only (`pnpm --filter api migrate:new <name>`). No ad hoc SQL for schema changes.
-- UUID primary keys; `createdAt`/`updatedAt` on every table; `restaurantId` + index on every tenant table.
-- Money as integer minor units (`priceCents`) or `Decimal`, never float.
-- Soft-delete only where history matters (orders are never hard-deleted).
-
-### 2.6 Background work and realtime
-
-- Slow work (AI generation, image processing, analytics rollups) goes to BullMQ jobs in `src/jobs/`; the endpoint returns 202 + job id.
-- Realtime fan-out happens in an event handler, not in the service.
+The backend rules live in the `Hola-Plate-API` repository (`ENGINEERING_RULES.md`).
 
 ---
 
 ## Part 3: Shared
 
-### 3.1 Guards (authentication and authorization)
+### 3.1 Contract with the API
 
-- `JwtAuthGuard` is registered as a global `APP_GUARD`. Every route is authenticated by default.
-- `@Public()` is allowed only on handlers listed in `common/constants/public-routes.ts`. `public-routes.policy.spec.ts` scans controllers and fails if a `@Public()` handler is not listed.
-- Role guard: `@Roles(ROLES.MANAGER, ...)`. Permission guard: `@Can(PERMISSIONS.MENU_PUBLISH)` using the registry in `@hola/shared`. Never compare role strings inline.
-- Order: authenticate → authorize → validate → service. Fail early with 401 / 403 / 400.
-- UI guards hide things; the server guard is the real check.
+- `packages/shared` holds the web app's request and response schemas. The Go API does not import it,
+  so a change to a field or limit must be made in both repositories.
+- Role and permission keys match `docs/roles-and-permissions.md`.
 
 ### 3.2 Security
 
-- Rate limiting (`@nestjs/throttler`), stricter on `auth/*` and `public/*`.
-- helmet headers; CORS allowlist from env; no wildcard origins with credentials.
-- Uploads: presigned URLs only, with content-type allowlist (`model/gltf-binary`, `model/vnd.usdz+zip`, `image/*`) and max size.
-- `pnpm audit` in CI; Snyk scan on new code when available.
 - Never commit secrets; never put secrets in `VITE_*`.
+- Keep the access token in memory. The refresh token is an httpOnly cookie set by the API.
+- `npm audit` in CI; Snyk scan on new code when available.
 
 ### 3.3 Git and workflow
 
@@ -246,22 +177,19 @@ export const detailedMenuItemSchema = menuItemSchema.extend({ category: liteCate
 ### 4.2 Testing
 
 - Web: Vitest, default `node`; component tests start with `// @vitest-environment jsdom`.
-- API: Vitest + `@nestjs/testing`; repositories mocked in service tests; API e2e against a disposable Postgres (Docker / Testcontainers).
 - Tests never call real external services or use real secrets; adapters are replaced by fakes.
 
 ### 4.3 Repository hygiene
 
 - LF line endings. Do not commit `dist/`, `coverage/`, `*.tsbuildinfo`, `.env*` (except `.env.example`), temp scripts (`test-*`, `debug-*`, `scratch-*`).
-- Remove `console.log` before committing (use the Nest `Logger` in the API).
+- Remove `console.log` before committing.
 - Docs go in `docs/`, not the repo root.
 
 ---
 
 ## Quick PR Checklist
 
-- [ ] Controller → service → repository respected; Prisma only in repositories
-- [ ] Every endpoint guarded; `@Public` only if allowlisted; tenant filter by `restaurantId` from token
-- [ ] Zod schemas in `@hola/shared`; DTO hierarchy followed; no hand-written duplicate types
+- [ ] Zod schemas in `@hola/shared`; API repository updated if the contract changed
 - [ ] Frontend: lazy route + loader prefetch + skeleton + error element
 - [ ] No direct `fetch`; query keys from `queryKeys.ts`; `staleTime` set; mutations have `onSuccess` + `onError`
 - [ ] Forms: RHF + Zod; limits 50/150; labels linked
@@ -270,3 +198,18 @@ export const detailedMenuItemSchema = menuItemSchema.extend({ category: liteCate
 - [ ] Tests added for new services, endpoints, guards and UI
 - [ ] `pnpm lint`, `typecheck`, `check:cycles`, `format:check`, `test` pass
 - [ ] No secrets, temp files or generated files committed
+
+---
+
+## List screens (default for every list)
+
+- Use `DataTable`: sticky header, scrolling body, and an action column with a three-dots menu.
+- Filters go in the shared `FilterPanel`, which expands and collapses. Changes apply at once, with no
+  Apply button, and every search box is debounced. Keep filter values in the URL.
+- Offer a card view with the shared `ViewToggle` and `CardGrid`; the table is the default. Show three
+  cards per row from 1280px wide, two on tablets and one on phones.
+- Signed-in pages use `DashboardLayout`, which provides the sidebar.
+- Signed-in pages use the app font (`font-app`, Plus Jakarta Sans); the display face is for the
+  landing and sign-in pages only. Keep the order-ticket cards, plate avatars and flowing sidebar.
+- Use the shared `Pagination`: first, previous, next, last and rows per page. Paginate on the server.
+- Do not build one-off tables, filter bars or pagers.
