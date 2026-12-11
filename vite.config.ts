@@ -61,6 +61,8 @@ export default defineConfig({
 
   // The API lives in the Hola-Plate-API repository. Proxying keeps the refresh cookie same-origin.
   server: {
+    // Lets a Cloudflare quick tunnel serve the site over https, which phone cameras require.
+    allowedHosts: ['.trycloudflare.com'],
     proxy: {
       '/api': {
         target: 'http://localhost:8080',

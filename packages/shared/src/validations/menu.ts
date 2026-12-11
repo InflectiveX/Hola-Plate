@@ -21,7 +21,8 @@ export const menuAccessSchema = z.object({
   canWrite: z.boolean(),
   canPublish: z.boolean(),
   canToggleAvailability: z.boolean(),
-  hasTableService: z.boolean()
+  hasTableService: z.boolean(),
+  canUploadModel: z.boolean()
 })
 
 export const menuItemSchema = z.object({
@@ -40,6 +41,14 @@ export const menuItemSchema = z.object({
   dietaryTags: z.array(z.string()),
   updatedAt: z.string()
 })
+
+export const dishModelSchema = z.object({
+  status: z.enum(['NONE', 'PROCESSING', 'READY', 'FAILED']),
+  progress: z.number(),
+  modelUrl: z.string().nullable()
+})
+
+export type DishModelDto = z.infer<typeof dishModelSchema>
 
 export const menuItemPageSchema = z.object({
   items: z.array(menuItemSchema),

@@ -1,9 +1,8 @@
-const PRICE_FORMAT = new Intl.NumberFormat('en-GB', {
+const PRICE_FORMAT = new Intl.NumberFormat('en-LK', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2
 })
 
-/** No currency symbol until restaurants can choose their currency. */
 export function formatPrice(cents: number | null): string {
-  return cents === null ? 'No price' : PRICE_FORMAT.format(cents / 100)
+  return cents === null ? 'No price' : `LKR ${PRICE_FORMAT.format(cents / 100)}`
 }

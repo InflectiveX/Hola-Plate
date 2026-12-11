@@ -7,9 +7,24 @@ export const MENU_FONT_INFO = {
 } as const
 
 export const MENU_LAYOUT_INFO = {
-  grid: { label: 'Grid', list: 'grid grid-cols-1 gap-3 sm:grid-cols-2' },
-  list: { label: 'List', list: 'flex flex-col gap-2' },
-  magazine: { label: 'Magazine', list: 'flex flex-col gap-4' }
+  grid: {
+    label: 'Grid',
+    list: 'grid grid-cols-1 gap-5 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4',
+    card: 'flex-col',
+    image: 'aspect-4/3 w-full'
+  },
+  list: {
+    label: 'List',
+    list: 'grid grid-cols-1 gap-3 @4xl:grid-cols-2',
+    card: 'flex-row',
+    image: 'min-h-32 w-28 @xl:w-44'
+  },
+  magazine: {
+    label: 'Magazine',
+    list: 'grid grid-cols-1 gap-6 @3xl:grid-cols-2',
+    card: 'flex-col',
+    image: 'aspect-video w-full'
+  }
 } as const
 
 export const FONT_OPTIONS = MENU_FONTS.map(value => ({

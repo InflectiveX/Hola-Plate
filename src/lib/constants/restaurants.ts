@@ -22,7 +22,7 @@ export const STATUS_INFO: Record<RestaurantStatus, StatusInfo> = {
     badge: 'bg-success/15 text-success',
     tint: 'from-success/20',
     title: 'Your restaurant is live',
-    message: 'Menu, QR code and staff tools are being built and will appear here.'
+    message: 'Open Menu in the sidebar to add dishes, prices and 3D models.'
   },
   [RESTAURANT_STATUS.REJECTED]: {
     label: 'Rejected',

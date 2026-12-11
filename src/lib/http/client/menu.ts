@@ -1,5 +1,6 @@
 import type {
   CategoryDto,
+  DishModelDto,
   MenuAccessDto,
   MenuFilters,
   MenuItemDto,
@@ -8,6 +9,7 @@ import type {
 } from '@hola/shared'
 import {
   categoryListSchema,
+  dishModelSchema,
   menuAccessSchema,
   menuItemPageSchema,
   menuItemSchema
@@ -83,4 +85,19 @@ export async function updateMenuItemAvailability({
 
 export async function updateCategoryOrder(ids: string[]): Promise<void> {
   await apiClient('/menu/categories/order', { method: 'PUT', body: { ids } })
+}
+
+export async function getDishModel(id: string): Promise<DishModelDto> {
+  return dishModelSchema.parse(await apiClient(`/menu/items/${id}/model`))
+}
+
+export async function createDishModel({
+  id,
+  photo
+}: {
+  id: string
+  photo: Blob
+}): Promise<DishModelDto> {
+  const response = await apiClient(`/menu/items/${id}/model`, { method: 'POST', body: photo })
+  return dishModelSchema.parse(response)
 }

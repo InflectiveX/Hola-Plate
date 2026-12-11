@@ -17,6 +17,7 @@ export const menuKeys = {
   all: ['menu'] as const,
   access: () => [...menuKeys.all, 'access'] as const,
   categories: () => [...menuKeys.all, 'categories'] as const,
+  model: (id: string) => [...menuKeys.all, 'model', id] as const,
   lists: () => [...menuKeys.all, 'items'] as const,
   list: (filters: MenuFilters) => [...menuKeys.lists(), filters] as const
 }
