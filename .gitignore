@@ -31,5 +31,5 @@ yarn-debug.log*
 pnpm-debug.log*
 
 # ── Large raw asset files ──────────────────────────────────────────────────────
-# The GLB source file (13 MB). The copy served by Vite lives in public/sample.glb
+# Raw GLB source file (13 MB), kept out of Git
 sample_2026-07-25T144034.035.glb

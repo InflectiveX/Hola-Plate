@@ -21,7 +21,7 @@ export function ProductCard({ icon: Icon, name, tag, price, desc, list, cta, dar
           <div className="whitespace-nowrap text-3xl leading-none sm:text-4xl" style={{ fontFamily: DISPLAY }}>
             {price}
           </div>
-          <div className="text-xs opacity-50">/month</div>
+          <div className="text-xs opacity-50">price on request</div>
         </div>
       </div>
       <div className="mt-6 text-[11px] font-semibold uppercase tracking-[0.25em]" style={{ color: accent }}>
@@ -44,7 +44,7 @@ export function ProductCard({ icon: Icon, name, tag, price, desc, list, cta, dar
         className="mt-8 flex items-center justify-between rounded-full px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white transition-opacity hover:opacity-90"
         style={{ background: dark ? RED : INK }}
       >
-        {cta} — free 14 days <ArrowUpRight size={18} />
+        {cta} <ArrowUpRight size={18} />
       </button>
     </div>
   );
