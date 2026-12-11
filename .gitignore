@@ -33,3 +33,5 @@ pnpm-debug.log*
 # ── Large raw asset files ──────────────────────────────────────────────────────
 # Raw GLB source file (13 MB), kept out of Git
 sample_2026-07-25T144034.035.glb
+
+passwords.txt
