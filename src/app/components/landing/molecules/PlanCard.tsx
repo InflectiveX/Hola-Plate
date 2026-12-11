@@ -6,8 +6,7 @@ import { DISPLAY, RED, RED_HOT, RED_SOFT } from "../tokens";
 type Props = Omit<Plan, "key"> & { onSelect: () => void };
 
 /** Molecule: pricing plan card; the highlighted plan gets the red field. */
-export function PlanCard({ label, price, highlight, features, cta, onSelect }: Readonly<Props>) {
-  const custom = price === "Custom";
+export function PlanCard({ label, price, note, highlight, features, cta, onSelect }: Readonly<Props>) {
   return (
     <div
       className={`relative flex h-full flex-col rounded-[2rem] p-8 text-white ${highlight ? "md:-translate-y-4" : "border border-white/10"}`}
@@ -15,14 +14,14 @@ export function PlanCard({ label, price, highlight, features, cta, onSelect }: R
     >
       {highlight && (
         <div className="absolute right-6 top-6 rounded-full bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-widest" style={{ color: RED }}>
-          Most popular
+          All in one
         </div>
       )}
       <div className="text-[11px] font-semibold uppercase tracking-[0.25em] text-white/60">{label}</div>
-      <div className="mt-4 flex items-baseline gap-1">
-        <span style={{ fontFamily: DISPLAY, fontSize: "clamp(2.5rem, 11vw, 3.25rem)", lineHeight: 1 }}>{price}</span>
-        {!custom && <span className="text-white/50">/mo</span>}
+      <div className="mt-4" style={{ fontFamily: DISPLAY, fontSize: "clamp(2.5rem, 11vw, 3.25rem)", lineHeight: 1 }}>
+        {price}
       </div>
+      <p className="mt-2 text-sm text-white/60">{note}</p>
       <ul className="mb-8 mt-8 flex-1 space-y-3">
         {features.map((f) => (
           <li key={f} className="flex items-start gap-2.5 text-sm text-white/80">
