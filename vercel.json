@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "${API_URL}/$1",
+      "env": ["API_URL"]
+    },
+    {
+      "src": "/(.*)\\.usdz",
+      "headers": { "Content-Type": "model/vnd.usdz+zip" },
+      "continue": true
+    },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}

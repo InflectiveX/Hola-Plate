@@ -30,7 +30,9 @@ npm run format:check
 
 - Vite proxies `/api` to `http://localhost:8080` and strips the prefix. `VITE_API_URL` defaults to
   `/api`.
-- `vercel.ts` forwards `/api` to the `API_URL` set in Vercel, and the build fails without it.
+- `vercel.json` forwards `/api` to the `API_URL` set in Vercel when a request comes in. Don't move
+  it to a `vercel.ts` that reads `process.env`: Vercel loads that file before the project's
+  environment variables, so the deploy fails at once.
 - **A push to `main` deploys to production**: a workflow mirrors it to `mrcentimetre/Hola-Plate`,
   which Vercel builds. No CI runs tests or lint, so run them yourself.
 
